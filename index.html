@@ -1,0 +1,2512 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가족 WPI 통합 연구소 — 성인·어린이 검사 & 가족 역학 분석</title>
+  <style>
+    /* =====================================================================
+       디자인 토큰 & 기본 리셋 (아이폰 Safari & 데스크톱 반응형 최적화)
+       ===================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-muted: #e2e8f0;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      /* 성인 테마 (Indigo / Slate) */
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+
+      /* 어린이 테마 (Emerald / Amber) */
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+
+      /* 가족 역학 & 팩트체크 (Violet / Rose) */
+      --violet-600: #7c3aed;
+      --violet-700: #6d28d9;
+      --violet-50: #f5f3ff;
+      --violet-100: #ede9fe;
+
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       상단 헤더 & 가족 프로필 허브
+       ===================================================================== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--indigo-600), var(--violet-600));
+      color: #fff; font-weight: 800; font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm); flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      background: var(--emerald-50); color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald-600); }
+
+    /* 메인 4개 탭 */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 9px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--indigo-600);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-tab.family-tab.active { color: var(--violet-600); }
+
+    .badge-count {
+      background: var(--indigo-100); color: var(--indigo-700);
+      font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px;
+    }
+
+    /* 진행률 바 */
+    .progress-wrap { border-top: 1px solid var(--bg-subtle); background: #fff; padding: 8px 18px; }
+    .progress-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .progress-label { font-size: 12px; font-weight: 700; color: var(--indigo-600); white-space: nowrap; }
+    .progress-track { flex: 1; height: 7px; background: var(--bg-muted); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--indigo-600), var(--emerald-600)); border-radius: 999px; transition: width 0.25s ease; }
+    .progress-pct { font-size: 12px; font-weight: 600; color: var(--text-muted); width: 34px; text-align: right; }
+
+    /* =====================================================================
+       공통 레이아웃 & 카드 & 버튼
+       ===================================================================== */
+    .main {
+      flex: 1; width: 100%; max-width: 980px;
+      margin: 0 auto; padding: 20px 18px 56px;
+    }
+    .stack-lg { display: flex; flex-direction: column; gap: 20px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 600; transition: all 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--indigo-600); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover { background: var(--indigo-700); }
+    .btn-violet { background: var(--violet-600); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-violet:hover { background: var(--violet-700); }
+    .btn-emerald { background: var(--emerald-600); color: #fff; }
+    .btn-emerald:hover { background: var(--emerald-700); }
+    .btn-outline { background: #fff; color: var(--text-secondary); border: 1px solid var(--border-mid); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .btn-subtle { background: var(--bg-subtle); color: var(--text-secondary); }
+    .btn-subtle:hover { background: var(--bg-muted); }
+    .btn-danger { background: var(--rose-600); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: var(--radius-sm); }
+
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
+    .text-input, .select-input {
+      width: 100%; padding: 9px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid); background: var(--bg-page);
+      font-size: 13px; color: var(--text-primary); outline: none;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--indigo-600); background: #fff; }
+
+    /* =====================================================================
+       가족 프로필 허브 (4인 카드)
+       ===================================================================== */
+    .family-hub {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .hub-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+
+    .member-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .member-card {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: var(--bg-page);
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+    .member-card:hover { border-color: var(--border-mid); background: #fff; }
+    .member-card.active.adult { border-color: var(--indigo-600); background: var(--indigo-50); }
+    .member-card.active.child { border-color: var(--emerald-600); background: var(--emerald-50); }
+    .member-card.disabled-slot { opacity: 0.58; border-style: dashed; background: var(--bg-subtle); }
+
+    .m-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .m-name { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .m-role-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; }
+    .m-role-badge.adult { background: var(--indigo-100); color: var(--indigo-700); }
+    .m-role-badge.child { background: var(--emerald-100); color: var(--emerald-700); }
+    .m-combo { font-size: 12px; font-weight: 700; color: var(--text-secondary); line-height: 1.35; min-height: 32px; }
+    .m-date { font-size: 10px; color: var(--text-muted); }
+
+    /* 프로필 설정 모달/패널 */
+    .profile-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+    .profile-edit-item {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    /* =====================================================================
+       탭 1: 개인 검사 (성인/어린이 자동 전환)
+       ===================================================================== */
+    .mode-switch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    .mode-card {
+      text-align: left; padding: 14px 16px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-light); background: var(--bg-page);
+      transition: all 0.16s ease; display: flex; flex-direction: column; gap: 4px;
+    }
+    .mode-card:hover { border-color: var(--border-mid); background: #fff; }
+    .mode-card.active { border-color: var(--indigo-600); background: var(--indigo-50); }
+    .mode-card.active.child-mode { border-color: var(--emerald-600); background: var(--emerald-50); }
+    .mode-rec-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--indigo-600); color: #fff; }
+
+    .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .step-pill { padding: 4px 10px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; color: #fff; }
+    .step-pill.indigo { background: var(--indigo-600); }
+    .step-pill.emerald { background: var(--emerald-600); }
+
+    .q-card {
+      background: var(--bg-card); border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm);
+    }
+    .q-card.highlight-error { border-color: var(--amber-600); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2); }
+    .q-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .q-num { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--bg-subtle); flex-shrink: 0; margin-top: 2px; }
+    .q-num.self { color: var(--indigo-600); }
+    .q-num.other { color: var(--emerald-600); }
+    .q-domain { display: inline-block; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--bg-subtle); padding: 1px 7px; border-radius: 999px; margin-left: 6px; }
+    .q-text { font-size: 14.5px; font-weight: 500; }
+
+    .kid-ask-tip {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-bottom: 10px; padding: 6px 11px; border-radius: var(--radius-sm);
+      background: var(--amber-50); border: 1px solid var(--amber-100);
+      color: #92400e; font-size: 12px; font-weight: 600;
+    }
+
+    .likert-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .likert-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 4px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-light); background: var(--bg-page);
+      color: var(--text-secondary); font-size: 14px; font-weight: 700; transition: all 0.14s ease;
+    }
+    .likert-btn .sub { font-size: 10px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+    .likert-btn.selected-self { background: var(--indigo-600); border-color: var(--indigo-600); color: #fff; }
+    .likert-btn.selected-self .sub { color: rgba(255,255,255,0.88); }
+    .likert-btn.selected-other { background: var(--emerald-600); border-color: var(--emerald-600); color: #fff; }
+    .likert-btn.selected-other .sub { color: rgba(255,255,255,0.88); }
+
+    .mobile-scale-hint { display: none; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 6px; padding: 0 4px; }
+    .validation-banner { background: var(--amber-50); border: 1px solid #fcd34d; color: #92400e; padding: 13px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; }
+
+    /* =====================================================================
+       탭 2: 빠른 조합 & 개인 심층 분석
+       ===================================================================== */
+    .explorer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+    .slider-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-light); }
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .slider-row label { width: 82px; font-weight: 600; color: var(--text-secondary); flex-shrink: 0; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--indigo-600); }
+    .slider-row.other-slider input[type="range"] { accent-color: var(--emerald-600); }
+    .slider-val { width: 32px; text-align: right; font-weight: 700; }
+
+    .combo-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+    .combo-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .combo-pill.primary { background: var(--indigo-50); color: var(--indigo-700); border: 1px solid var(--indigo-100); }
+    .combo-pill.secondary { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-light); }
+    .combo-pill.other { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-100); }
+    .pill-tag { font-size: 10px; font-weight: 700; opacity: 0.78; }
+
+    .status-badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .status-harmony { background: var(--emerald-100); color: var(--emerald-700); }
+    .status-balance { background: var(--indigo-100); color: var(--indigo-700); }
+    .status-tension { background: var(--amber-100); color: #92400e; }
+    .status-violet { background: var(--violet-100); color: var(--violet-700); }
+
+    .gauge-box { margin-top: 12px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--bg-page); border: 1px solid var(--border-light); }
+    .gauge-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; gap: 6px; }
+    .gauge-track { height: 9px; background: var(--bg-muted); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .gauge-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
+    .radar-wrap { display: flex; justify-content: center; }
+    .score-bars { display: flex; flex-direction: column; gap: 7px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .bar-name { width: 88px; flex-shrink: 0; color: var(--text-secondary); }
+    .bar-name.top1 { font-weight: 700; color: var(--text-primary); }
+    .bar-track { flex: 1; height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .bar-val { width: 30px; text-align: right; font-weight: 600; color: var(--text-muted); }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
+    .sub-tab-btn { padding: 7px 11px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; color: var(--text-muted); background: var(--bg-subtle); transition: all 0.15s ease; }
+    .sub-tab-btn:hover { color: var(--text-primary); background: var(--bg-muted); }
+    .sub-tab-btn.active { background: var(--indigo-600); color: #fff; }
+    .sub-tab-btn.family-sub.active { background: var(--violet-600); color: #fff; }
+
+    .split-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .insight-block { padding: 15px 17px; border-radius: var(--radius-md); background: var(--bg-page); border: 1px solid var(--border-light); }
+    .insight-block.accent-indigo { background: var(--indigo-50); border-color: var(--indigo-100); }
+    .insight-block.accent-emerald { background: var(--emerald-50); border-color: var(--emerald-100); }
+    .insight-block.accent-violet { background: var(--violet-50); border-color: var(--violet-100); }
+    .insight-block.accent-amber { background: var(--amber-50); border-color: var(--amber-100); }
+    .insight-block.accent-rose { background: var(--rose-50); border-color: var(--rose-100); }
+    .insight-title { font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+    .insight-block.accent-indigo .insight-title { color: var(--indigo-700); }
+    .insight-block.accent-emerald .insight-title { color: var(--emerald-700); }
+    .insight-block.accent-violet .insight-title { color: var(--violet-700); }
+    .insight-block.accent-rose .insight-title { color: var(--rose-600); }
+    .insight-block.accent-amber .insight-title { color: #b45309; }
+    .insight-text { font-size: 13.8px; color: var(--text-secondary); line-height: 1.7; }
+
+    .quote-chip {
+      display: block; margin-top: 8px; padding: 9px 12px; border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.8); border-left: 3px solid var(--emerald-600);
+      font-size: 13px; font-weight: 600; color: var(--text-primary);
+    }
+    .quote-chip.bad { border-left-color: var(--rose-600); color: #9f1239; }
+
+    .watch-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .watch-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--bg-page); border: 1px solid var(--border-light); font-size: 13.5px; color: var(--text-secondary); }
+    .watch-num { width: 22px; height: 22px; border-radius: 50%; background: var(--indigo-600); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* =====================================================================
+       Gemini 상담 프롬프트 생성기
+       ===================================================================== */
+    .style-radio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 12px; }
+    .style-radio-btn {
+      text-align: left; padding: 11px 13px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-light); background: var(--bg-page);
+      transition: all 0.15s ease; display: flex; flex-direction: column; gap: 3px;
+    }
+    .style-radio-btn.active { border-color: var(--violet-600); background: var(--violet-50); }
+    .style-radio-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+    .style-radio-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .prompt-textarea {
+      width: 100%; min-height: 70px; padding: 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid); background: var(--bg-page); font-size: 13px;
+      resize: vertical; outline: none;
+    }
+    .prompt-textarea:focus { border-color: var(--violet-600); background: #fff; }
+    .prompt-preview {
+      width: 100%; min-height: 220px; padding: 13px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-light); background: #0f172a; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; line-height: 1.6; resize: vertical; outline: none;
+    }
+
+    /* =====================================================================
+       탭 4: 성장·변화 기록 & 비교
+       ===================================================================== */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-light);
+    }
+    .filter-pill.active { background: var(--indigo-600); color: #fff; border-color: var(--indigo-600); }
+
+    .compare-selects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; background: var(--bg-page); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 12px; }
+    .shift-banner { padding: 12px; border-radius: var(--radius-md); background: var(--indigo-50); border: 1px solid var(--indigo-100); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; font-size: 13px; }
+    .delta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .delta-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 11px; border-radius: var(--radius-sm); background: var(--bg-page); border: 1px solid var(--border-light); font-size: 12px; }
+    .delta-up { color: var(--emerald-700); background: var(--emerald-100); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    .delta-down { color: var(--rose-600); background: var(--rose-100); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    .delta-same { color: var(--text-muted); }
+
+    .history-card {
+      background: var(--bg-card); border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg); padding: 16px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 타이브레이커 모달 */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; background: #fff; border-radius: var(--radius-lg);
+      padding: 22px; box-shadow: var(--shadow-md); max-height: 90vh; overflow-y: auto;
+    }
+    .tb-choice-btn {
+      width: 100%; text-align: left; padding: 15px 16px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-light); background: var(--bg-page);
+      transition: all 0.15s ease; display: flex; flex-direction: column; gap: 5px;
+    }
+    .tb-choice-btn:hover { border-color: var(--indigo-600); background: var(--indigo-50); }
+    .tb-choice-tag { font-size: 11px; font-weight: 700; color: var(--indigo-600); }
+    .tb-choice-text { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+    .empty-state { text-align: center; padding: 36px 20px; }
+    .footer { border-top: 1px solid var(--border-light); background: #fff; padding: 16px; text-align: center; font-size: 11.5px; color: var(--text-muted); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 16px);
+      background: var(--text-primary); color: #fff; padding: 11px 18px;
+      border-radius: var(--radius-md); font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; z-index: 80; text-align: center; max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .member-grid, .profile-edit-grid { grid-template-columns: repeat(2, 1fr); }
+      .explorer-grid, .mode-switch-grid, .slider-grid, .charts-grid, .split-grid, .style-radio-grid, .compare-selects, .delta-grid {
+        grid-template-columns: 1fr;
+      }
+      .likert-btn .sub { display: none; }
+      .mobile-scale-hint { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 & 4개 메인 탭 -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">W</div>
+          <div>
+            <div class="brand-title">가족 WPI 통합 연구소</div>
+            <div class="brand-sub">성인·어린이 통합 검사 · 4인 가족 역학 분석 · AI 상담 연동</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="sync-pill">
+            <span class="sync-dot"></span>
+            <span id="sync-status-text">저장소 연결 중...</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="메인 메뉴">
+        <button id="tab-survey" class="nav-tab" onclick="switchTab('survey')">1. 개인 검사</button>
+        <button id="tab-analysis" class="nav-tab active" onclick="switchTab('analysis')">2. 빠른 조합 & 분석</button>
+        <button id="tab-family" class="nav-tab family-tab" onclick="switchTab('family')">3. 가족 조합 & 역학</button>
+        <button id="tab-history" class="nav-tab" onclick="switchTab('history')">
+          <span>4. 기록 & 비교</span>
+          <span id="history-badge" class="badge-count hidden">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="progress-wrap" class="progress-wrap hidden">
+      <div class="progress-inner">
+        <span id="progress-label" class="progress-label">0 / 40 문항</span>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ==================== 가족 프로필 허브 (상시 표시) ==================== -->
+    <section class="family-hub">
+      <div class="hub-top">
+        <div>
+          <span style="font-size:14px; font-weight:800; color:var(--text-primary);">👨‍👩‍👧‍👦 우리 가족 프로필 허브</span>
+          <span style="font-size:12px; color:var(--text-muted); margin-left:6px;">구성원을 클릭하면 해당 맞춤 검사/분석으로 전환됩니다</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-subtle btn-sm" onclick="fillSampleFamily()">✨ 샘플 가족 채우기</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleProfileEditor()">⚙️ 가족 정보 수정</button>
+        </div>
+      </div>
+
+      <div id="member-cards-grid" class="member-grid"></div>
+
+      <!-- 가족 정보 수정 패널 -->
+      <div id="profile-edit-panel" class="profile-edit-grid hidden"></div>
+    </section>
+
+    <!-- ==================== 탭 1: 개인 검사 (성인/어린이 자동 전환) ==================== -->
+    <section id="view-survey" class="stack-lg hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span id="survey-target-badge" class="status-badge status-balance" style="margin-bottom:6px; display:inline-block;"></span>
+            <h2 id="survey-title" style="font-size:17px; font-weight:800;"></h2>
+            <p id="survey-desc" style="font-size:13px; color:var(--text-secondary); margin-top:4px;"></p>
+          </div>
+        </div>
+
+        <div class="mode-switch-grid">
+          <button type="button" id="mode-btn-precision" class="mode-card active" onclick="setSurveyMode('precision')">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:14px;">정밀 체크 (40문항 · 약 4분)</strong>
+              <span class="mode-rec-badge">추천</span>
+            </div>
+            <span style="font-size:12px; color:var(--text-secondary);">4개 영역 분산 + 상위 동점 시 <strong>강제선택 타이브레이커</strong> 자동 작동</span>
+          </button>
+
+          <button type="button" id="mode-btn-quick" class="mode-card" onclick="setSurveyMode('quick')">
+            <strong style="font-size:14px;">빠른 체크 (20문항 · 약 2분)</strong>
+            <span style="font-size:12px; color:var(--text-secondary);">핵심 문항 20개만 빠르게 점검 (100점 환산으로 정밀 검사와 호환)</span>
+          </button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--bg-subtle);">
+          <button type="button" class="btn btn-emerald btn-sm" onclick="loadPreviousAnswers()">↺ 이전 응답 불러와서 수정</button>
+          <button type="button" class="btn btn-subtle btn-sm" onclick="fillSurveySample()">샘플 응답 자동 채우기</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetAnswers()">전체 초기화</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <span class="step-pill indigo">1단계</span>
+          <div>
+            <div id="step1-title" style="font-size:15px; font-weight:700;"></div>
+            <div id="step1-sub" style="font-size:12px; color:var(--text-muted);"></div>
+          </div>
+        </div>
+        <div id="self-questions" class="stack-md"></div>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <span class="step-pill emerald">2단계</span>
+          <div>
+            <div id="step2-title" style="font-size:15px; font-weight:700;"></div>
+            <div id="step2-sub" style="font-size:12px; color:var(--text-muted);"></div>
+          </div>
+        </div>
+        <div id="other-questions" class="stack-md"></div>
+      </div>
+
+      <div id="validation-banner" class="validation-banner hidden"></div>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-top:14px; border-top:1px solid var(--border-light);">
+        <button type="button" class="btn btn-outline" onclick="resetAnswers()">응답 초기화</button>
+        <button type="button" class="btn btn-primary" onclick="submitSurvey()">검사 완료 & 심층 분석 보기 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 2: 빠른 조합 & 개인 심층 분석 ==================== -->
+    <section id="view-analysis" class="stack-lg">
+      <!-- 빠른 조합 선택 & 슬라이더 카드 -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span id="ana-member-badge" class="status-badge status-balance"></span>
+            <h2 style="font-size:16px; font-weight:800; margin-top:4px;">빠른 조합 설정 & 세부 점수 조절</h2>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="slider-toggle-btn" class="btn btn-outline btn-sm" onclick="toggleSliders()">세부 슬라이더 열기 ▾</button>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="saveCurrentAnalysisToProfile()">💾 이 구성원 프로필에 저장</button>
+          </div>
+        </div>
+
+        <div class="explorer-grid">
+          <div>
+            <label for="dir-self1" class="field-label" id="lbl-self1">자기평가 1순위 (주 성향)</label>
+            <select id="dir-self1" class="select-input" onchange="onQuickSelectChange()"></select>
+          </div>
+          <div>
+            <label for="dir-self2" class="field-label" id="lbl-self2">자기평가 2순위 (보조 성향)</label>
+            <select id="dir-self2" class="select-input" onchange="onQuickSelectChange()"></select>
+          </div>
+          <div>
+            <label for="dir-other1" class="field-label" id="lbl-other1">타인평가 1순위 (지향 기준)</label>
+            <select id="dir-other1" class="select-input" onchange="onQuickSelectChange()"></select>
+          </div>
+        </div>
+
+        <div id="sliders-wrap" class="slider-grid hidden">
+          <div class="stack-md" style="gap:8px;">
+            <div style="font-size:12px; font-weight:700; color:var(--indigo-700);">1축. 자기평가 (0~100점)</div>
+            <div id="self-sliders" class="stack-md" style="gap:7px;"></div>
+          </div>
+          <div class="stack-md" style="gap:8px;">
+            <div style="font-size:12px; font-weight:700; color:var(--emerald-700);">2축. 타인평가 (0~100점)</div>
+            <div id="other-sliders" class="stack-md" style="gap:7px;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center;">
+          <input id="memo-input" type="text" maxlength="60" class="text-input" style="flex:1; min-width:200px;" placeholder="한 줄 메모 (예: 2026년 12월 첫 체크, 유치원 적응기...)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveCurrentAnalysisToProfile()">기록으로 누적 저장</button>
+        </div>
+      </div>
+
+      <!-- 개인 요약 & 겹쳐 보는 5축 레이더 차트 -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong id="res-title" style="font-size:15px;"></strong>
+            <span id="res-source-badge" class="status-badge status-balance"></span>
+            <span id="res-tb-badge" class="status-badge status-harmony hidden">⚡ 타이브레이커 보정</span>
+          </div>
+          <span id="res-date" style="font-size:12px; color:var(--text-muted);"></span>
+        </div>
+
+        <div id="res-combo-badges" class="combo-badges"></div>
+
+        <div class="gauge-box">
+          <div class="gauge-top">
+            <strong>내면 일치도 (에너지 조화 지수)</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="res-gauge-score" style="font-weight:800; color:var(--indigo-600);"></span>
+              <span id="res-status-badge" class="status-badge"></span>
+            </div>
+          </div>
+          <div class="gauge-track"><div id="res-gauge-fill" class="gauge-fill"></div></div>
+          <p id="res-oneliner" style="font-size:13.8px; color:var(--text-secondary);"></p>
+        </div>
+
+        <div class="charts-grid" style="margin-top:18px;">
+          <div style="text-align:center;">
+            <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">
+              <span style="color:var(--indigo-600);">■ 자기평가</span> &nbsp;vs&nbsp; <span style="color:var(--emerald-600);">■ 타인평가</span> 겹쳐 보기
+            </div>
+            <div id="overlay-radar" class="radar-wrap"></div>
+          </div>
+          <div class="stack-md">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--indigo-700); margin-bottom:6px;">1축. 자기평가 점수</div>
+              <div id="self-bars" class="score-bars"></div>
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--emerald-700); margin-bottom:6px;">2축. 타인평가 점수</div>
+              <div id="other-bars" class="score-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5개 상황별 심층 분석 (강점 vs 현실적 단점 팩트체크) -->
+      <div class="card">
+        <div style="margin-bottom:10px;">
+          <h3 id="deep-section-title" style="font-size:16px; font-weight:800;">상황별 심층 분석 (강점 vs 팩트체크)</h3>
+          <p style="font-size:12px; color:var(--text-muted);">장점과 현실적 단점·사각지대를 균형 있게 나란히 확인하세요.</p>
+        </div>
+        <div id="personal-sub-tabs" class="sub-tabs"></div>
+        <div id="deep-analysis-body" class="stack-md"></div>
+      </div>
+
+      <!-- 개인용 Gemini 상담 프롬프트 생성기 -->
+      <div class="card" style="border-color:var(--violet-100); background:linear-gradient(180deg, #fff 0%, #faf9ff 100%);">
+        <span class="status-badge status-violet" style="margin-bottom:6px; display:inline-block;">🤖 황상민 박사님 스타일 AI 상담 연동</span>
+        <h3 style="font-size:15.5px; font-weight:800; color:var(--violet-700);">Gemini 심층 상담 프롬프트 생성기</h3>
+        <p style="font-size:12px; color:var(--text-secondary); margin-top:3px;">상담 범위와 스타일을 고르면 가족의 10개 축 점수와 변화 이력이 자동 정리됩니다.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+          <div>
+            <label for="p-scope-1" class="field-label">상담 범위 선택</label>
+            <select id="p-scope-1" class="select-input" onchange="syncPromptScope(this.value)">
+              <option value="personal">선택한 개인 심층 상담</option>
+              <option value="couple_parent">부부 · 양육 궁합 상담</option>
+              <option value="full_family">첫째·둘째 갈등 및 4인 가족 전체 상담</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-style-1" class="field-label">상담 스타일</label>
+            <select id="p-style-1" class="select-input" onchange="syncPromptStyle(this.value)">
+              <option value="fact">🔥 직설적 팩트폭격형 (황상민 박사님 톤)</option>
+              <option value="coaching">🧭 현실적 코칭형 (실행 플랜 중심)</option>
+              <option value="empathy">🌿 부드러운 공감 + 분석형</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="p-concern-1" class="field-label" style="margin-top:10px;">현재 고민 및 상황 (선택 입력)</label>
+        <textarea id="p-concern-1" class="prompt-textarea" placeholder="예: 최근 육아와 일 때문에 번아웃이 오고, 아이에게 자꾸 기준을 강요하게 됩니다." oninput="syncPromptConcern(this.value)"></textarea>
+
+        <label for="p-preview-1" class="field-label" style="margin-top:10px;">자동 생성된 프롬프트 (수정 가능)</label>
+        <textarea id="p-preview-1" class="prompt-preview" spellcheck="false"></textarea>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+          <button type="button" class="btn btn-violet" onclick="copyPrompt('p-preview-1')">📋 프롬프트 전체 복사하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 3: 가족 조합 & 역학 분석 ==================== -->
+    <section id="view-family" class="stack-lg hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <span class="status-badge status-violet">👨‍👩‍👧‍👦 4인 가족 통합 역학</span>
+            <h2 style="font-size:17px; font-weight:800; margin-top:4px;">가족 조합 & 관계 역학 분석</h2>
+            <p style="font-size:12.5px; color:var(--text-secondary);">저장된 가족 구성원들의 WPI 조합을 교차 분석하여 시너지와 현실적 충돌 지점을 짚어드립니다.</p>
+          </div>
+        </div>
+
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab-btn family-sub active" data-ftab="couple" onclick="switchFamilySubTab('couple')">1. 부부 궁합 (아빠×엄마)</button>
+          <button type="button" class="sub-tab-btn family-sub" data-ftab="parent_c1" onclick="switchFamilySubTab('parent_c1')">2. 부모 × 첫째 양육</button>
+          <button type="button" class="sub-tab-btn family-sub" data-ftab="parent_c2" onclick="switchFamilySubTab('parent_c2')">3. 부모 × 둘째 양육</button>
+          <button type="button" class="sub-tab-btn family-sub" data-ftab="siblings_all" onclick="switchFamilySubTab('siblings_all')">4. 형제/자매 & 가족 전체</button>
+        </div>
+
+        <div id="family-analysis-body" class="stack-md"></div>
+      </div>
+
+      <!-- 가족 분석 탭 하단 Gemini 상담 프롬프트 생성기 -->
+      <div class="card" style="border-color:var(--violet-100); background:linear-gradient(180deg, #fff 0%, #faf9ff 100%);">
+        <span class="status-badge status-violet" style="margin-bottom:6px; display:inline-block;">🤖 가족 통합 AI 상담 연동</span>
+        <h3 style="font-size:15.5px; font-weight:800; color:var(--violet-700);">우리 가족 맞춤형 Gemini 상담 프롬프트</h3>
+        <p style="font-size:12px; color:var(--text-secondary); margin-top:3px;">부부 갈등, 양육 엇박자, 첫째·둘째 싸움 중재까지 가족 전체 점수가 자동 반영됩니다.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+          <div>
+            <label for="p-scope-2" class="field-label">상담 범위 선택</label>
+            <select id="p-scope-2" class="select-input" onchange="syncPromptScope(this.value)">
+              <option value="full_family">첫째·둘째 갈등 및 4인 가족 전체 상담</option>
+              <option value="couple_parent">부부 · 양육 궁합 상담</option>
+              <option value="personal">선택한 개인 심층 상담</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-style-2" class="field-label">상담 스타일</label>
+            <select id="p-style-2" class="select-input" onchange="syncPromptStyle(this.value)">
+              <option value="fact">🔥 직설적 팩트폭격형 (황상민 박사님 톤)</option>
+              <option value="coaching">🧭 현실적 코칭형 (실행 플랜 중심)</option>
+              <option value="empathy">🌿 부드러운 공감 + 분석형</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="p-concern-2" class="field-label" style="margin-top:10px;">현재 가족 고민 입력 (선택)</label>
+        <textarea id="p-concern-2" class="prompt-textarea" placeholder="예: 첫째와 둘째가 장난감 때문에 매일 싸우고, 훈육 방식을 두고 부부 사이에도 의견이 갈립니다." oninput="syncPromptConcern(this.value)"></textarea>
+
+        <label for="p-preview-2" class="field-label" style="margin-top:10px;">자동 생성된 가족 상담 프롬프트</label>
+        <textarea id="p-preview-2" class="prompt-preview" spellcheck="false"></textarea>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+          <button type="button" class="btn btn-violet" onclick="copyPrompt('p-preview-2')">📋 가족 상담 프롬프트 복사하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 4: 성장·변화 기록 & 비교 ==================== -->
+    <section id="view-history" class="stack-lg hidden">
+      <!-- 동일 구성원 시점 비교 -->
+      <div id="compare-panel" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:16px; font-weight:800; color:var(--indigo-700);">구성원별 시기별 변화 비교</h2>
+            <p style="font-size:12px; color:var(--text-muted);">동일 구성원의 두 시점 기록을 선택해 10개 지표 증감(▲/▼)과 성향 이동을 확인하세요.</p>
+          </div>
+          <select id="compare-member-sel" class="select-input" style="width:auto; min-width:130px;" onchange="populateCompareSelects()"></select>
+        </div>
+
+        <div id="compare-body">
+          <div class="compare-selects">
+            <div>
+              <label for="compare-base" class="field-label">기준 시점 (이전)</label>
+              <select id="compare-base" class="select-input" onchange="renderComparison()"></select>
+            </div>
+            <div>
+              <label for="compare-target" class="field-label">비교 시점 (이후)</label>
+              <select id="compare-target" class="select-input" onchange="renderComparison()"></select>
+            </div>
+          </div>
+          <div id="compare-shift" class="shift-banner"></div>
+          <div class="delta-grid">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--indigo-700); margin-bottom:7px;">자기평가 변화 (5축)</div>
+              <div id="compare-self-deltas" class="stack-md" style="gap:6px;"></div>
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--emerald-700); margin-bottom:7px;">타인평가 변화 (5축)</div>
+              <div id="compare-other-deltas" class="stack-md" style="gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 필터 & JSON 백업 -->
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div id="history-filter-pills" class="filter-pills"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportBackupJSON()">JSON 백업</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            JSON 불러오기
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div id="history-list" class="stack-md"></div>
+
+      <div id="history-empty" class="card empty-state hidden">
+        <div style="font-size:32px; margin-bottom:8px;">📘</div>
+        <h3 style="font-size:15px; font-weight:700; margin-bottom:6px;">해당 조건의 저장된 기록이 없습니다</h3>
+        <p style="font-size:13px; color:var(--text-muted);">개인 검사나 빠른 조합에서 결과를 저장하면 가족의 변화 이력이 누적됩니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 강제선택 타이브레이커 모달 ==================== -->
+  <div id="tiebreaker-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="status-badge status-balance">⚡ 정밀 순위 결정 (밸런스 게임)</span>
+        <span id="tb-progress" style="font-size:12px; font-weight:700; color:var(--text-muted);">1 / 1</span>
+      </div>
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">상위 점수가 5점 이하로 근소합니다</h3>
+      <p id="tb-subtitle" style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;"></p>
+      <div id="tb-choices" class="stack-md"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn btn-subtle btn-sm" onclick="skipTiebreakers()">건너뛰고 현재 점수로 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    가족 WPI 통합 연구소는 WPI의 이중 축(자기평가·타인평가) 개념을 바탕으로 제작된 자가 점검·가족 이해 도구이며, 정식 임상 심리검사가 아닙니다.
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       통합 애플리케이션 로직 & Firebase Firestore 자동 동기화
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =====================================================================
+    // 1. 공통 WPI 메타 데이터 & 문항 (성인 40문항 / 어린이 40문항)
+    // =====================================================================
+    const SELF_KEYS = ['realist', 'romanticist', 'humanist', 'idealist', 'agent'];
+    const OTHER_KEYS = ['relation', 'trust', 'manual', 'self', 'culture'];
+
+    const SELF_META = {
+      realist: {
+        name: '리얼리스트', short: '안정·현실',
+        adultCore: '익숙한 질서와 검증된 현실 감각을 바탕으로 차분하게 자기 몫을 지켜내는 성향입니다.',
+        adultShadow: '압박이 커지면 새로운 시도를 원천 봉쇄하고 "원래 하던 대로 해"라며 수동적 고집이나 방어적 냉소로 굳어집니다.',
+        adultWork: '예측 가능한 절차와 안정적 루틴 속에서 꾸준히 성과를 쌓습니다.',
+        adultWorkTrap: '불확실한 도전을 미루거나 변화 앞에서 과도하게 방어적으로 반응합니다.',
+        adultRel: '과장 없이 담백하고 일관된 태도로 편안함을 줍니다.',
+        adultRelTrap: '속마음을 삼키다가 한꺼번에 거리를 두는 패턴이 나타납니다.',
+        adultStress: '갑작스러운 계획 변경이나 예측 불가능한 상황에서 에너지가 급감합니다. 익숙한 루틴과 혼자만의 정리 시간이 최고의 회복제입니다.',
+        kidCore: '익숙한 질서와 안전한 루틴 속에서 주변을 차분히 관찰하며 자기 페이스를 지키는 신중한 기질입니다.',
+        kidShadow: '불안감이 커지면 낯선 시도를 거부하고 "원래 하던 대로 할 거야!"라며 수동적 고집이나 떼로 굳어집니다.',
+        kidPlay: '익숙한 교구·블록·반복 놀이에서 탄탄한 집중력을 보입니다.',
+        kidPlayTrap: '낯선 활동이나 갑작스러운 규칙 변경 앞에서 위축되어 시작 자체를 회피할 수 있습니다.'
+      },
+      romanticist: {
+        name: '로맨티스트', short: '감성·자아',
+        adultCore: '자신의 감정선, 미적 취향, 내면의 울림을 가장 소중히 여기며 특별함을 추구하는 성향입니다.',
+        adultShadow: '스트레스가 쌓이면 현실 문제를 회피하고 감정적 피해의식에 빠지거나, "아무도 내 진심을 몰라준다"며 극단적으로 마음을 닫습니다.',
+        adultWork: '흥미와 의미가 느껴지는 일에 몰입할 때 남다른 창의력과 감각을 발휘합니다.',
+        adultWorkTrap: '기분과 컨디션에 따라 실행력 편차가 커지고, 사소한 피드백에도 위축될 수 있습니다.',
+        adultRel: '진심 어린 교감과 정서적 깊이를 중시하며 마음이 통하면 따뜻하게 마음을 엽니다.',
+        adultRelTrap: '상대의 무심한 말투를 거절로 해석해 혼자 상처받고 토라지기 쉽습니다.',
+        adultStress: '감정을 억누르고 기계적으로 일할 때 방전됩니다. 음악·영화·글쓰기 등 감정을 흘려보내는 나만의 시간이 필수입니다.',
+        kidCore: '풍부한 감수성과 상상력으로 세상을 느끼며, 지금 이 순간의 기분과 정서적 울림이 가장 중요한 기질입니다.',
+        kidShadow: '서운함이 쌓이면 "엄마/아빠는 나 미워해"라며 극단적으로 마음을 닫거나 사소한 지적에도 크게 상처받습니다.',
+        kidPlay: '역할놀이, 그림 그리기, 동화 만들기 등 감정과 스토리가 담긴 창의적 활동에 깊이 몰입합니다.',
+        kidPlayTrap: '기분이 조금만 상하거나 흥미가 식으면 하던 일을 바로 던져버립니다.'
+      },
+      humanist: {
+        name: '휴머니스트', short: '관계·공감',
+        adultCore: '사람들과의 따뜻한 연결과 소통에서 에너지를 얻고, 주변의 감정을 세심하게 살피는 성향입니다.',
+        adultShadow: '갈등이나 거절에 대한 두려움이 커지면 겉으로는 웃으며 맞춰주다가, 뒤에서 억울함과 서운함을 폭발시키거나 우유부단해집니다.',
+        adultWork: '팀원들과 호흡을 맞추고 서로 북돋울 때 최고의 협업 시너지를 냅니다.',
+        adultWorkTrap: '상대의 기분을 배려하느라 거절하지 못하고 과도한 부탁을 떠안습니다.',
+        adultRel: '먼저 다가가 분위기를 부드럽게 만들고 진심으로 경청해 신뢰를 얻습니다.',
+        adultRelTrap: '모두를 만족시키려다 정작 내 욕구를 뒤로 미뤄 뒤늦게 서운함이 쌓입니다.',
+        adultStress: '냉랭하거나 적대적인 분위기에서 급격히 지칩니다. 판단 없이 들어주는 지인과의 대화나 잠시 감정 노동을 멈추는 휴식이 필요합니다.',
+        kidCore: '사람들과 눈을 맞추고 웃으며 함께 어울릴 때 에너지가 차오르는 따뜻하고 사교적인 기질입니다.',
+        kidShadow: '거절당하거나 분위기가 냉랭해지면 지나치게 어른 눈치를 보며 자기 욕구를 숨기다가 집에서 엉뚱한 떼로 터뜨립니다.',
+        kidPlay: '협동 놀이, 가족 보드게임, 친구들과 함께하는 활동에서 최고의 집중력을 발휘합니다.',
+        kidPlayTrap: '혼자 앉아서 해야 하는 독립 과제에서는 쉽게 지루해하고 자꾸 옆 사람의 관심을 끌려 합니다.'
+      },
+      idealist: {
+        name: '아이디얼리스트', short: '이상·독창',
+        adultCore: '세상의 통념보다 스스로 옳다고 믿는 신념과 본질적 가능성을 탐구하는 성향입니다.',
+        adultShadow: '현실이 이상대로 굴러가지 않으면 주변을 은근히 낮게 평가하는 지적 우월감이나, 실행은 안 하고 비판만 하는 냉소주의로 빠집니다.',
+        adultWork: '일의 목적과 방향성이 납득될 때 기존 틀을 깨는 독창적인 대안을 제시합니다.',
+        adultWorkTrap: '현실적 제약을 답답해하며 실행 단계에서 흥미를 잃거나 타협을 어려워합니다.',
+        adultRel: '가치관과 본질적인 생각을 깊이 나눌 수 있는 지적·정신적 교류를 선호합니다.',
+        adultRelTrap: '원칙에 어긋나면 직설적으로 지적해 상대가 방어적으로 나올 수 있습니다.',
+        adultStress: '의미 없는 비효율적 관행과 강한 통제에 답답해합니다. 소음에서 벗어나 사색·독서로 비전을 정리하는 시간이 회복제입니다.',
+        kidCore: '"왜?"라는 질문으로 원리를 탐구하고, 남들과 다른 자기만의 방식과 규칙을 만들어내는 독창적 기질입니다.',
+        kidShadow: '자기 생각이 받아들여지지 않으면 끝없는 말대꾸와 고집으로 어른과 기싸움을 벌입니다.',
+        kidPlay: '과학 실험, 레고 창작, 질문이 오가는 독서처럼 원리를 파고들고 설계할 때 눈이 반짝입니다.',
+        kidPlayTrap: '이유를 납득하지 못한 단순 반복 학습이나 "그냥 시켜서 해"에는 강한 저항을 보입니다.'
+      },
+      agent: {
+        name: '에이전트', short: '성취·해결',
+        adultCore: '감정에 휘둘리기보다 명확한 목표를 세우고 효율적으로 문제를 해결하며, 결과로 역량을 증명하는 성향입니다.',
+        adultShadow: '압박이 심해지면 타인의 감정이나 과정을 무시한 채 결과를 밀어붙이는 통제적 태도가 튀어나오고, 속도가 느린 상대를 속으로 무능하다고 단정합니다.',
+        adultWork: '핵심 과제를 빠르게 파악하고 우선순위를 정해 돌파해 나가는 실행 중심 스타일입니다.',
+        adultWorkTrap: '속도와 효율을 중시하다가 과정 속의 피로감이나 주변의 감정적 속도를 놓칩니다.',
+        adultRel: '말보다 행동과 실질적인 도움으로 애정과 신뢰를 표현하는 든든한 스타일입니다.',
+        adultRelTrap: '상대가 공감을 원할 때 곧바로 해결책을 제시해 "너무 이성적이다"라는 오해를 삽니다.',
+        adultStress: '노력해도 진전이 없거나 통제 불가능한 변수로 막힐 때 지칩니다. 결과와 무관한 비생산적 휴식(운동, 멍때리기)을 의식적으로 배치하세요.',
+        kidCore: '뚜렷한 목표를 세워 스스로 해내려 하고, 이기고 성취하는 과정에서 가장 큰 쾌감을 느끼는 주도적 기질입니다.',
+        kidShadow: '뜻대로 안 풀리면 분노 폭발로 이어지거나, 친구들에게 "너는 이렇게 해!"라며 지나치게 지시하고 통제하려 듭니다.',
+        kidPlay: '퍼즐 완성, 미션 게임, 스포츠처럼 목표와 성취가 눈앞에 보이는 활동에서 폭발적 집중력을 보입니다.',
+        kidPlayTrap: '과정보다 승패에 집착해 지거나 실수할 것 같으면 판을 엎어버리거나 도전을 회피할 수 있습니다.'
+      }
+    };
+
+    const OTHER_META = {
+      relation: {
+        name: '릴레이션', short: '관계·조화',
+        adultMod: '타인과의 화목함과 인정 욕구가 행동의 나침반 역할을 합니다.',
+        adultBlind: '미움받기 싫은 마음이 과도해지면 해야 할 쓴소리나 거절을 못 해 만성적 감정 소진에 시달립니다.',
+        kidGood: '“너랑 같이 노니까 엄마/아빠가 진짜 행복해! 네가 옆에 있어서 너무 든든해.”',
+        kidBad: '“자꾸 그러면 엄마 너 안 볼 거야 / 너랑 안 놀아.” (관계 단절 위협은 치명적)',
+        kidBlind: '사랑받기 위해 과도하게 착한 아이 연기를 하거나 어른 표정 변화에 지나치게 위축될 수 있습니다.'
+      },
+      trust: {
+        name: '트러스트', short: '신뢰·책임',
+        adultMod: '신뢰와 책임감이라는 단단한 기준이 내면을 지탱하며, 정직한 과정을 통해 인정받고자 합니다.',
+        adultBlind: '책임감이라는 이름으로 타인의 몫까지 떠안으며 "내가 아니면 안 된다"는 통제 욕구와 피해의식이 동시에 자랍니다.',
+        kidGood: '“역시 우리 OO는 약속을 꼭 지키는구나! 믿고 맡기길 정말 잘했어.”',
+        kidBad: '“네가 뭘 안다고 그래, 그냥 가만히 있어.” (신뢰와 역할을 빼앗는 말)',
+        kidBlind: '어린 나이에 "내가 잘해야 해"라는 과도한 책임감을 떠안고 실수 시 속으로 심하게 자책할 수 있습니다.'
+      },
+      manual: {
+        name: '매뉴얼', short: '기준·완벽',
+        adultMod: '높은 기준과 완벽주의적 지향점이 성장 동력이 되지만 엄격한 자기 검열로도 작용합니다.',
+        adultBlind: '완벽해야 인정받는다는 강박 때문에 스스로를 갉아먹고, 타인의 작은 실수에도 은근히 엄격한 잣대를 들이댑니다.',
+        kidGood: '“선 밖으로 안 나가게 끝까지 꼼꼼히 칠했네! 규칙을 정말 정확하게 지켰다.”',
+        kidBad: '“대충 해도 돼, 왜 이렇게 느려?” (기준을 무시하거나 조급하게 재촉하는 말)',
+        kidBlind: '작은 실수 하나에도 "망쳤어!"라며 울며 포기하는 어린 완벽주의와 실패 공포로 굳어질 수 있습니다.'
+      },
+      self: {
+        name: '셀프', short: '자아·독립',
+        adultMod: '외부의 기대보다 내면의 자율성과 주체성을 지키려는 의지가 강합니다.',
+        adultBlind: '독립성을 지키려는 방어기제가 지나치면 건강한 협업이나 조언마저 간섭으로 받아들이고 고립을 자초합니다.',
+        kidGood: '“네가 직접 고른 거라 더 멋지다! 스스로 결정하고 해낸 게 정말 대단해.”',
+        kidBad: '“시끄럽고 엄마 말대로 해! 뭘 자꾸 네 마음대로 하려 그래.” (주도권 박탈)',
+        kidBlind: '자율성을 지키려는 욕구가 과하면 기본 생활 규칙까지 무조건 "싫어!"로 거부하는 반항 패턴이 생깁니다.'
+      },
+      culture: {
+        name: '컬처', short: '가치·품격',
+        adultMod: '삶의 질과 품격, 남다른 안목에 대한 추구가 선택의 기준이 됩니다.',
+        adultBlind: '세련됨을 중시하다 보니 투박하지만 진솔한 현실의 과정이나 타인의 평범함을 은근히 깎아내리는 거리감으로 비칠 수 있습니다.',
+        kidGood: '“우와, 이 색깔 조합은 너만 생각할 수 있는 진짜 특별한 아이디어다!”',
+        kidBad: '“다들 똑같이 하는데 왜 너만 유난이야?” (고유함을 깎아내리는 비교)',
+        kidBlind: '남들의 시선과 겉모습에 예민해지거나 평범한 친구·활동을 은근히 시시해하며 거리감을 둘 수 있습니다.'
+      }
+    };
+
+    const ADULT_QUESTIONS = [
+      { id: 1, axis: 'self', type: 'realist', quick: true, domain: '업무', text: '새로운 시도보다 익숙하고 검증된 방식이 훨씬 마음 편하다.' },
+      { id: 2, axis: 'self', type: 'realist', quick: true, domain: '관계', text: '주변 분위기와 관습을 크게 거스르지 않고 조용히 내 몫을 다한다.' },
+      { id: 3, axis: 'self', type: 'realist', quick: false, domain: '위기', text: '갑작스러운 변화나 예측 불가능한 상황이 닥치면 가장 먼저 불안감이 올라온다.' },
+      { id: 4, axis: 'self', type: 'realist', quick: false, domain: '동기', text: '화려한 성공보다 별 탈 없이 안정적으로 유지되는 일상이 제일 좋다.' },
+
+      { id: 5, axis: 'self', type: 'romanticist', quick: true, domain: '동기', text: '일보다 내 기분, 감정의 흐름, 나만의 취향이 훨씬 중요하다.' },
+      { id: 6, axis: 'self', type: 'romanticist', quick: true, domain: '관계', text: '남들이 나를 어떻게 생각하는지, 내가 특별한 존재인지 자주 의식한다.' },
+      { id: 7, axis: 'self', type: 'romanticist', quick: false, domain: '업무', text: '마음이 동하고 영감이 떠오를 때는 몰입하지만, 흥미가 식으면 손이 잘 안 간다.' },
+      { id: 8, axis: 'self', type: 'romanticist', quick: false, domain: '위기', text: '감정적으로 상처받거나 무시당했다고 느끼면 한동안 일에 집중하기 어렵다.' },
+
+      { id: 9, axis: 'self', type: 'humanist', quick: true, domain: '동기', text: '사람들과 어울리고 소통할 때 에너지가 차오르는 편이다.' },
+      { id: 10, axis: 'self', type: 'humanist', quick: true, domain: '관계', text: '상대방의 기분을 잘 살피고, 갈등이 생기면 중간에서 풀어주려 한다.' },
+      { id: 11, axis: 'self', type: 'humanist', quick: false, domain: '업무', text: '혼자 묵묵히 일하기보다 팀원들과 호흡을 맞추고 의견을 나눌 때 성과가 더 잘 나온다.' },
+      { id: 12, axis: 'self', type: 'humanist', quick: false, domain: '위기', text: '일이 힘들어도 사람이 좋으면 버티지만, 관계가 틀어지면 급격히 의욕이 꺾인다.' },
+
+      { id: 13, axis: 'self', type: 'idealist', quick: true, domain: '동기', text: '세상의 기준보다 내가 옳다고 믿는 신념과 이상을 따르고 싶다.' },
+      { id: 14, axis: 'self', type: 'idealist', quick: true, domain: '위기', text: '현실적인 제약 때문에 내 생각이나 가능성이 꺾이는 게 답답하다.' },
+      { id: 15, axis: 'self', type: 'idealist', quick: false, domain: '업무', text: '기존 관행을 따르기보다 "왜 이렇게 해야 하지?"라며 더 나은 구조를 고민한다.' },
+      { id: 16, axis: 'self', type: 'idealist', quick: false, domain: '관계', text: '가벼운 잡담보다 가치관이나 본질적인 생각을 깊이 나눌 수 있는 사람에게 끌린다.' },
+
+      { id: 17, axis: 'self', type: 'agent', quick: true, domain: '업무', text: '감정에 휘둘리기보다 목표를 세우고 효율적으로 해결하는 데 집중한다.' },
+      { id: 18, axis: 'self', type: 'agent', quick: true, domain: '동기', text: '결과와 성과로 내 능력을 증명해 보일 때 가장 큰 보람을 느낀다.' },
+      { id: 19, axis: 'self', type: 'agent', quick: false, domain: '위기', text: '위기가 닥치면 감정적으로 흔들리기보다 당장 해결할 우선순위부터 빠르게 정리한다.' },
+      { id: 20, axis: 'self', type: 'agent', quick: false, domain: '관계', text: '상대가 고민을 말할 때 위로의 말보다 실질적인 해결책을 먼저 떠올리는 편이다.' },
+
+      { id: 21, axis: 'other', type: 'relation', quick: true, domain: '관계', text: '주변 사람들에게 따뜻하고 배려심 깊은 사람으로 기억되고 싶다.' },
+      { id: 22, axis: 'other', type: 'relation', quick: true, domain: '동기', text: '혼자 돋보이기보다 다 같이 잘 어우러지고 인정받는 삶이 좋다.' },
+      { id: 23, axis: 'other', type: 'relation', quick: false, domain: '업무', text: '성과를 내는 것만큼이나 "함께 일하기 좋은 사람"이라는 평가가 중요하다.' },
+      { id: 24, axis: 'other', type: 'relation', quick: false, domain: '위기', text: '누군가에게 미움을 받거나 분위기가 서먹해지는 상황을 최대한 피하고 싶다.' },
+
+      { id: 25, axis: 'other', type: 'trust', quick: true, domain: '업무', text: '어떤 상황에서도 믿고 맡길 수 있는 듬직하고 성실한 사람이 되고 싶다.' },
+      { id: 26, axis: 'other', type: 'trust', quick: true, domain: '동기', text: '요령을 피우기보다 정직하게 약속과 책임을 지키는 삶을 지향한다.' },
+      { id: 27, axis: 'other', type: 'trust', quick: false, domain: '관계', text: '화려한 말보다 한 번 맺은 인연과 약속을 끝까지 지키는 의리가 중요하다.' },
+      { id: 28, axis: 'other', type: 'trust', quick: false, domain: '위기', text: '힘들더라도 "내가 맡은 몫은 끝까지 해낸다"는 책임감으로 버티는 편이다.' },
+
+      { id: 29, axis: 'other', type: 'manual', quick: true, domain: '업무', text: '빈틈없고 체계적이며, 실수 없이 완벽하게 해내는 모습을 보이고 싶다.' },
+      { id: 30, axis: 'other', type: 'manual', quick: true, domain: '동기', text: '사회적으로 성공하거나 명확한 객관적 기준을 충족하는 것이 중요하다.' },
+      { id: 31, axis: 'other', type: 'manual', quick: false, domain: '위기', text: '작은 실수나 기준 미달이 생겼을 때 스스로에게 엄격하게 자책하는 편이다.' },
+      { id: 32, axis: 'other', type: 'manual', quick: false, domain: '관계', text: '감정적 친밀감보다 예의와 선을 잘 지키는 프로페셔널한 태도를 선호한다.' },
+
+      { id: 33, axis: 'other', type: 'self', quick: true, domain: '동기', text: '남의 시선에 흔들리지 않고 내 주관이 뚜렷한 독립적인 사람이 되고 싶다.' },
+      { id: 34, axis: 'other', type: 'self', quick: true, domain: '관계', text: '어디에 얽매이지 않고 나만의 색깔과 자유를 지키며 살고 싶다.' },
+      { id: 35, axis: 'other', type: 'self', quick: false, domain: '업무', text: '지시받은 대로 따르기보다 내 방식대로 자율성을 갖고 일할 때 가장 만족스럽다.' },
+      { id: 36, axis: 'other', type: 'self', quick: false, domain: '위기', text: '타인의 기대에 억지로 맞추거나 내 결정권이 침해받을 때 강한 피로를 느낀다.' },
+
+      { id: 37, axis: 'other', type: 'culture', quick: true, domain: '관계', text: '세련되고 교양 있으며, 남들과는 다른 안목을 가진 사람으로 보이고 싶다.' },
+      { id: 38, axis: 'other', type: 'culture', quick: true, domain: '동기', text: '단순히 돈을 버는 것을 넘어 의미 있고 수준 높은 라이프스타일을 추구한다.' },
+      { id: 39, axis: 'other', type: 'culture', quick: false, domain: '업무', text: '단순 반복 업무보다 가치 있고 완성도 높은 결과물을 만드는 일에 자부심을 느낀다.' },
+      { id: 40, axis: 'other', type: 'culture', quick: false, domain: '위기', text: '품격이 떨어지거나 무례한 환경에 놓이면 에너지가 빠르게 소모된다.' }
+    ];
+
+    const KIDS_QUESTIONS = [
+      { id: 1, axis: 'self', type: 'realist', quick: true, domain: '환경·루틴', text: '새로운 놀이터나 낯선 어른을 만나면 바로 뛰어들기보다 한참 지켜보며 탐색한 뒤에 움직인다.' },
+      { id: 2, axis: 'self', type: 'realist', quick: true, domain: '환경·루틴', text: '매일 하던 루틴(잠자리 순서, 반찬, 익숙한 장난감)이 갑자기 바뀌면 유독 불안해하거나 짜증을 낸다.' },
+      { id: 3, axis: 'self', type: 'realist', quick: false, domain: '놀이·몰입', text: '새로운 규칙의 놀이보다 이미 잘 알고 익숙한 놀이를 차분히 반복할 때 가장 편해 보인다.' },
+      { id: 4, axis: 'self', type: 'realist', quick: false, domain: '갈등', text: '갈등이 생기거나 분위기가 시끄러워지면 맞서 싸우기보다 조용히 한 발 물러나 부모 옆으로 온다.' },
+
+      { id: 5, axis: 'self', type: 'romanticist', quick: true, domain: '감정', text: '사소한 말투나 표정 변화에 민감하게 반응하고, 기분이 상하면 삐지거나 혼자 꽁해 있는 시간이 길다.' },
+      { id: 6, axis: 'self', type: 'romanticist', quick: true, domain: '놀이·몰입', text: '인형극, 그림 그리기, 역할놀이에서 감정 이입이 엄청나고 자기만의 스토리를 잘 만든다.' },
+      { id: 7, axis: 'self', type: 'romanticist', quick: false, domain: '감정', text: '"왜 해야 해?"보다 "지금 내 기분이 좋냐 싫냐"가 행동의 가장 큰 기준이다.' },
+      { id: 8, axis: 'self', type: 'romanticist', quick: false, domain: '갈등', text: '형제나 친구가 조금만 더 관심을 받으면 "엄마는 나 안 사랑해"라며 서운함을 크게 표현한다.' },
+
+      { id: 9, axis: 'self', type: 'humanist', quick: true, domain: '놀이·몰입', text: '혼자 조용히 노는 것보다 엄마·아빠나 친구와 눈을 맞추고 같이 웃고 떠들며 노는 걸 훨씬 좋아한다.' },
+      { id: 10, axis: 'self', type: 'humanist', quick: true, domain: '갈등', text: '주변 사람이 슬퍼하거나 혼나는 걸 보면 "왜 울어?", "괜찮아?" 하며 먼저 다가가 살핀다.' },
+      { id: 11, axis: 'self', type: 'humanist', quick: false, domain: '환경·루틴', text: '낯선 곳에서도 또래 친구가 있으면 먼저 말을 걸거나 금방 어울려 노는 편이다.' },
+      { id: 12, axis: 'self', type: 'humanist', quick: false, domain: '감정', text: '놀다가도 "엄마 이거 봐!", "같이 하자!"라며 끊임없이 상호작용과 따뜻한 리액션을 요구한다.' },
+
+      { id: 13, axis: 'self', type: 'idealist', quick: true, domain: '감정', text: '"왜?"라는 질문을 꼬리에 꼬리를 물고 하며, 어른이 대충 넘어가려 하면 납득할 때까지 파고든다.' },
+      { id: 14, axis: 'self', type: 'idealist', quick: true, domain: '놀이·몰입', text: '장난감이나 블록을 설명서대로 조립하기보다 자기만의 규칙이나 엉뚱한 방식으로 변형해서 논다.' },
+      { id: 15, axis: 'self', type: 'idealist', quick: false, domain: '갈등', text: '어른이 시키는 대로 따르기보다 자기가 생각한 방식이 옳다고 믿으면 고집을 쉽게 꺾지 않는다.' },
+      { id: 16, axis: 'self', type: 'idealist', quick: false, domain: '환경·루틴', text: '단순 반복 활동보다 "어떻게 작동하는 거지?" 하고 원리를 탐구하거나 상상을 펼칠 때 눈이 반짝인다.' },
+
+      { id: 17, axis: 'self', type: 'agent', quick: true, domain: '놀이·몰입', text: '퍼즐 맞추기, 블록 높이 쌓기, 달리기처럼 결과가 뚜렷하거나 이기고 지는 놀이에 엄청난 집중력을 보인다.' },
+      { id: 18, axis: 'self', type: 'agent', quick: true, domain: '감정', text: '"내가 할 거야!", "도와주지 마!"라며 서툴더라도 스스로 해내려는 독립심과 성취욕이 강하다.' },
+      { id: 19, axis: 'self', type: 'agent', quick: false, domain: '갈등', text: '친구들과 놀 때 자연스럽게 규칙을 정하거나 "너는 이거 해"라며 리더 역할을 맡으려 한다.' },
+      { id: 20, axis: 'self', type: 'agent', quick: false, domain: '환경·루틴', text: '게임에서 지거나 목표한 대로 안 풀리면 크게 분해하며 이길 때까지 다시 도전하려 한다.' },
+
+      { id: 21, axis: 'other', type: 'relation', quick: true, domain: '칭찬', text: '"역시 잘했어"보다 "너랑 같이 있어서 너무 행복해"라는 애정 표현에 눈이 가장 반짝인다.', askTip: '“오늘 유치원에서 제일 좋았던 게 뭐야?” → 친구·선생님과 함께한 얘기를 제일 신나게 함' },
+      { id: 22, axis: 'other', type: 'relation', quick: true, domain: '인터뷰', text: '혼자 돋보이는 것보다 가족이나 친구와 다 같이 웃고 어울리는 순간을 가장 좋아한다.', askTip: '“혼자 멋진 장난감 놀기 vs 친구랑 같이 숨바꼭질, 뭐가 더 좋아?”' },
+      { id: 23, axis: 'other', type: 'relation', quick: false, domain: '훈육', text: '혼날 때 논리적 설명보다 "엄마/아빠가 속상해"라는 감정 표현에 훨씬 크게 반응하고 미안해한다.', askTip: '부모가 서운한 표정을 지으면 금방 안기거나 눈치를 살핌' },
+      { id: 24, axis: 'other', type: 'relation', quick: false, domain: '자부심', text: '친구가 자기랑 놀고 싶어 하거나 주변에서 "다정하고 착하다"고 말해줄 때 큰 자부심을 느낀다.', askTip: '“친구가 너한테 어떤 말을 해주면 제일 기분 좋아?”' },
+
+      { id: 25, axis: 'other', type: 'trust', quick: true, domain: '자부심', text: '심부름을 시키거나 동생·인형을 돌보라고 맡기면 "내가 잘 지킬게!" 하며 매우 뿌듯해한다.', askTip: '“엄마/아빠가 중요한 심부름 맡기면 어때? 잘할 수 있어?”' },
+      { id: 26, axis: 'other', type: 'trust', quick: true, domain: '칭찬', text: '"우리 OO는 약속을 꼭 지키는 믿음직한 아이네"라는 칭찬을 들으면 어깨가 으쓱해진다.', askTip: '“멋지다는 말 vs 믿음직하다는 말, 어떤 칭찬이 더 기분 좋아?”' },
+      { id: 27, axis: 'other', type: 'trust', quick: false, domain: '훈육', text: '한 번 "우리 약속하자"고 손가락을 걸면 힘들더라도 그 약속을 지키려고 애쓰는 편이다.', askTip: '미리 약속을 정해두면 잔소리 없이도 스스로 지키려 노력함' },
+      { id: 28, axis: 'other', type: 'trust', quick: false, domain: '인터뷰', text: '장난을 치다가도 "이건 네가 책임지고 도와줄래?"라고 부탁하면 진지하고 듬직하게 임한다.', askTip: '“오늘 집안일 대장 맡아서 아빠 좀 도와줄래?” 반응 체크' },
+
+      { id: 29, axis: 'other', type: 'manual', quick: true, domain: '칭찬', text: '칭찬 스티커, 1등, "실수 없이 딱 맞게 잘했다"처럼 객관적이고 정확한 인정에 유독 반응이 크다.', askTip: '“열심히 했다는 말 vs 하나도 안 틀리고 1등 했다는 말, 뭐가 더 좋아?”' },
+      { id: 30, axis: 'other', type: 'manual', quick: true, domain: '자부심', text: '색칠할 때 선 밖으로 안 나가게 칠하거나 규칙을 정확히 지켜 완벽하게 끝냈을 때 크게 만족한다.', askTip: '그림이나 블록이 조금 틀어지면 지우고 다시 완벽하게 하려 함' },
+      { id: 31, axis: 'other', type: 'manual', quick: false, domain: '훈육', text: '애매하게 말하면 헷갈려하지만 "1번 손 씻기, 2번 밥 먹기"처럼 명확한 순서를 알려주면 잘 따른다.', askTip: '“규칙이 딱 정해진 놀이 vs 마음대로 하는 놀이, 뭐가 더 재밌어?”' },
+      { id: 32, axis: 'other', type: 'manual', quick: false, domain: '인터뷰', text: '칭찬받을 때 "어디가 잘 됐는지" 구체적으로 짚어주고 스티커판 등으로 인정해 주면 의욕이 솟는다.', askTip: '미션 완료 체크표나 칭찬 스티커에 강한 동기를 보임' },
+
+      { id: 33, axis: 'other', type: 'self', quick: true, domain: '인터뷰', text: '옷, 메뉴, 놀이 순서를 부모가 골라주는 것보다 무조건 자기 마음대로 정해야 직성이 풀린다.', askTip: '“엄마가 골라줄까, 네가 직접 고를래?” → 무조건 자기가 고른다고 함' },
+      { id: 34, axis: 'other', type: 'self', quick: true, domain: '칭찬', text: '"말 잘 들었다"보다 "네 생각대로 멋지게 해냈구나!", "스스로 결정했네!"라는 말에 가장 신나한다.', askTip: '“시키면 바로 잘하는 아이 vs 내 생각대로 멋지게 하는 아이, 누가 더 멋져?”' },
+      { id: 35, axis: 'other', type: 'self', quick: false, domain: '훈육', text: '명령조로 지시하면 바로 반발하지만 "A랑 B 중에 네가 골라볼래?" 하고 선택권을 주면 순순히 따른다.', askTip: '“지금 당장 치워”보다 “5분 뒤에 치울까, 지금 치울까?”에 잘 협조함' },
+      { id: 36, axis: 'other', type: 'self', quick: false, domain: '자부심', text: '남들이 다 하는 유행보다 "나는 이게 좋아"라며 자기만의 취향과 주관을 지킬 때 뿌듯해한다.', askTip: '“친구들이 다 고르는 거 vs 네가 진짜 좋아하는 거, 뭘 고를 거야?”' },
+
+      { id: 37, axis: 'other', type: 'culture', quick: true, domain: '칭찬', text: '"남들과 다르게 진짜 특별하다!", "색깔 조합이 너무 예쁘네!"처럼 안목과 고유함을 칭찬받을 때 활짝 웃는다.', askTip: '“친구들이랑 똑같은 장난감 vs 세상에 하나뿐인 특별한 장난감, 뭐가 좋아?”' },
+      { id: 38, axis: 'other', type: 'culture', quick: true, domain: '자부심', text: '예쁜 옷, 멋진 소품, 세련된 그림처럼 시각적으로 아름답거나 수준 높아 보이는 것에 유독 관심이 많다.', askTip: '물건을 고를 때 기능보다 디자인·색감·예쁨을 꼼꼼히 따짐' },
+      { id: 39, axis: 'other', type: 'culture', quick: false, domain: '인터뷰', text: '평범한 놀이보다 "이건 진짜 예술가/박사님처럼 하는 거야"라며 특별한 역할을 부여하면 몰입한다.', askTip: '“그냥 블록 쌓기 vs 세계에서 제일 멋진 미술관 짓기, 뭐가 더 재밌을까?”' },
+      { id: 40, axis: 'other', type: 'culture', quick: false, domain: '훈육', text: '거칠거나 투박한 말투에 쉽게 위축되고 예의 바르고 우아하게 존중받으며 대화할 때 마음을 연다.', askTip: '어린아이 취급보다 존중받는 멋진 사람 대우를 받을 때 태도가 확 달라짐' }
+    ];
+
+    const HARMONY_PAIRS = new Set([
+      'realist-trust', 'humanist-relation', 'agent-manual', 'agent-trust',
+      'romanticist-self', 'romanticist-culture', 'idealist-self', 'idealist-culture'
+    ]);
+    const TENSION_PAIRS = new Set([
+      'romanticist-manual', 'romanticist-trust', 'idealist-trust', 'idealist-manual',
+      'realist-self', 'realist-culture', 'humanist-self', 'agent-relation'
+    ]);
+
+    // =====================================================================
+    // 2. 상태 관리 & Firebase Firestore 연동
+    // =====================================================================
+    let db = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    let familyMembers = {
+      dad: { id: 'dad', name: '아빠', age: '성인', role: 'adult', active: true },
+      mom: { id: 'mom', name: '엄마', age: '성인', role: 'adult', active: true },
+      child1: { id: 'child1', name: '첫째', age: '만 5세', role: 'child', active: true },
+      child2: { id: 'child2', name: '둘째', age: '만 3세', role: 'child', active: true }
+    };
+
+    // 기본 초기 샘플: 아빠(에이전트+휴머니스트 × 트러스트)
+    let historyRecords = [
+      {
+        id: 'init_dad_sample',
+        memberId: 'dad',
+        timestamp: new Date().toISOString(),
+        source: 'direct',
+        tiebreakerApplied: false,
+        memo: '기본 프로필 (에이전트·휴머니스트 × 트러스트)',
+        selfScores: { realist: 60, romanticist: 40, humanist: 82, idealist: 62, agent: 96 },
+        otherScores: { relation: 70, trust: 96, manual: 72, self: 60, culture: 52 },
+        selfPrimary: 'agent',
+        selfSecondary: 'humanist',
+        otherPrimary: 'trust'
+      }
+    ];
+
+    let selectedMemberId = 'dad';
+    let currentTab = 'analysis';
+    let surveyMode = 'precision';
+    let answers = {};
+    let personalSubTab = 'dynamics';
+    let familySubTab = 'couple';
+    let historyFilter = 'all';
+    let pendingDeleteId = null;
+
+    // 현재 분석 탭에서 편집 중인 임시 점수
+    let activeAnalysis = { ...historyRecords[0] };
+
+    // 프롬프트 공유 상태
+    let promptScope = 'personal';
+    let promptStyle = 'fact';
+    let promptConcern = '';
+
+    // 타이브레이커 상태
+    let pendingSurveyCalc = null;
+    let tbQueue = [];
+    let tbIndex = 0;
+
+    async function initCloudStorage() {
+      const statusEl = document.getElementById('sync-status-text');
+      try {
+        const config = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        if (!config) {
+          statusEl.textContent = '세션 모드 (JSON 백업 지원)';
+          return;
+        }
+        const app = initializeApp(config);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        statusEl.textContent = '클라우드 자동 동기화됨';
+
+        // 1) 가족 프로필 실시간 구독
+        const profDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'family_wpi_meta', 'profiles');
+        onSnapshot(profDocRef, (snap) => {
+          if (snap.exists() && snap.data().members) {
+            familyMembers = { ...familyMembers, ...snap.data().members };
+            renderFamilyHub();
+            renderProfileEditor();
+          }
+        }, (err) => console.error('Profile sync error:', err));
+
+        // 2) 검사 기록 실시간 구독
+        const recColRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'family_wpi_records');
+        onSnapshot(recColRef, (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push(d.data()));
+          if (list.length > 0) {
+            list.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            historyRecords = list;
+            updateHistoryBadge();
+            renderFamilyHub();
+            if (currentTab === 'family') renderFamilyAnalysis();
+            if (currentTab === 'history') renderHistoryView();
+          }
+        }, (err) => {
+          console.error('Records sync error:', err);
+          statusEl.textContent = '오프라인 세션 모드';
+        });
+      } catch (e) {
+        console.error('Firebase init fallback:', e);
+        statusEl.textContent = '세션 모드 (JSON 백업 지원)';
+      }
+    }
+
+    async function persistProfiles() {
+      if (db && currentUser) {
+        try {
+          const profDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'family_wpi_meta', 'profiles');
+          await setDoc(profDocRef, { members: familyMembers });
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    async function persistRecord(record) {
+      const idx = historyRecords.findIndex((r) => r.id === record.id);
+      if (idx >= 0) historyRecords[idx] = record;
+      else historyRecords.unshift(record);
+      historyRecords.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      updateHistoryBadge();
+      renderFamilyHub();
+
+      if (db && currentUser) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'family_wpi_records', record.id);
+          await setDoc(docRef, record);
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    async function removeRecord(id) {
+      historyRecords = historyRecords.filter((r) => r.id !== id);
+      updateHistoryBadge();
+      renderFamilyHub();
+      if (db && currentUser) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'family_wpi_records', id);
+          await deleteDoc(docRef);
+        } catch (e) { console.error(e); }
+      }
+    }
+
+    function getLatestRecord(memberId) {
+      return historyRecords.find((r) => r.memberId === memberId) || null;
+    }
+
+    // =====================================================================
+    // 3. 가족 프로필 허브 렌더링 & 샘플 가족 채우기
+    // =====================================================================
+    function renderFamilyHub() {
+      const grid = document.getElementById('member-cards-grid');
+      const order = ['dad', 'mom', 'child1', 'child2'];
+
+      grid.innerHTML = order.map((id) => {
+        const m = familyMembers[id];
+        const rec = getLatestRecord(id);
+        const isSel = selectedMemberId === id;
+        const isDisabled = !m.active;
+
+        const comboText = isDisabled
+          ? '비활성화됨 (아이 1명 모드)'
+          : rec
+            ? `${SELF_META[rec.selfPrimary].name}·${SELF_META[rec.selfSecondary].name} × ${OTHER_META[rec.otherPrimary].name}`
+            : '미측정 (클릭해 설정/검사)';
+        const dateText = isDisabled ? '설정에서 활성화 가능' : rec ? `최근: ${formatDate(rec.timestamp)}` : '기록 없음';
+
+        return `
+          <button type="button" class="member-card ${m.role} ${isSel ? 'active' : ''} ${isDisabled ? 'disabled-slot' : ''}" onclick="selectMember('${id}')">
+            <div class="m-card-head">
+              <span class="m-name">${escapeHtml(m.name)} <span style="font-size:11px; font-weight:500; color:var(--text-muted);">(${escapeHtml(m.age)})</span></span>
+              <span class="m-role-badge ${m.role}">${m.role === 'adult' ? '성인' : '어린이'}</span>
+            </div>
+            <div class="m-combo">${comboText}</div>
+            <div class="m-date">${dateText}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectMember = function(id) {
+      if (!familyMembers[id].active) {
+        familyMembers[id].active = true;
+        persistProfiles();
+        showToast(`${familyMembers[id].name} 프로필이 활성화되었습니다.`);
+      }
+      selectedMemberId = id;
+      renderFamilyHub();
+      loadMemberIntoAnalysis(id);
+      if (currentTab === 'survey') {
+        answers = {};
+        renderSurveyView();
+      }
+      if (currentTab === 'family') renderFamilyAnalysis();
+    };
+
+    window.toggleProfileEditor = function() {
+      const panel = document.getElementById('profile-edit-panel');
+      const wasHidden = panel.classList.toggle('hidden');
+      if (!wasHidden) renderProfileEditor();
+    };
+
+    function renderProfileEditor() {
+      const panel = document.getElementById('profile-edit-panel');
+      const order = ['dad', 'mom', 'child1', 'child2'];
+      panel.innerHTML = order.map((id) => {
+        const m = familyMembers[id];
+        return `
+          <div class="profile-edit-item">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:12px;">${m.role === 'adult' ? '성인' : '어린이'} 슬롯</strong>
+              ${id === 'child2' ? `
+                <label style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input type="checkbox" ${m.active ? 'checked' : ''} onchange="toggleChild2Active(this.checked)" /> 사용
+                </label>
+              ` : ''}
+            </div>
+            <input type="text" class="text-input" value="${escapeHtml(m.name)}" placeholder="이름/호칭" oninput="updateMemberField('${id}', 'name', this.value)" />
+            <input type="text" class="text-input" value="${escapeHtml(m.age)}" placeholder="나이" oninput="updateMemberField('${id}', 'age', this.value)" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateMemberField = function(id, field, val) {
+      familyMembers[id][field] = val.trim() || (id === 'dad' ? '아빠' : id === 'mom' ? '엄마' : id === 'child1' ? '첫째' : '둘째');
+      renderFamilyHub();
+      persistProfiles();
+      if (selectedMemberId === id) renderAnalysisUI();
+    };
+
+    window.toggleChild2Active = function(checked) {
+      familyMembers.child2.active = checked;
+      if (!checked && selectedMemberId === 'child2') selectedMemberId = 'child1';
+      renderFamilyHub();
+      persistProfiles();
+      if (currentTab === 'family') renderFamilyAnalysis();
+    };
+
+    window.fillSampleFamily = async function() {
+      const now = new Date().toISOString();
+      const samples = [
+        {
+          id: 'sample_dad_' + Date.now(), memberId: 'dad', timestamp: now, source: 'direct', tiebreakerApplied: false,
+          memo: '샘플 가족 (에이전트·휴머니스트 × 트러스트)',
+          selfScores: { realist: 60, romanticist: 40, humanist: 82, idealist: 62, agent: 96 },
+          otherScores: { relation: 70, trust: 96, manual: 72, self: 60, culture: 52 },
+          selfPrimary: 'agent', selfSecondary: 'humanist', otherPrimary: 'trust'
+        },
+        {
+          id: 'sample_mom_' + (Date.now() + 1), memberId: 'mom', timestamp: now, source: 'direct', tiebreakerApplied: false,
+          memo: '샘플 가족 (휴머니스트·로맨티스트 × 릴레이션)',
+          selfScores: { realist: 56, romanticist: 80, humanist: 92, idealist: 64, agent: 58 },
+          otherScores: { relation: 94, trust: 76, manual: 62, self: 58, culture: 68 },
+          selfPrimary: 'humanist', selfSecondary: 'romanticist', otherPrimary: 'relation'
+        },
+        {
+          id: 'sample_c1_' + (Date.now() + 2), memberId: 'child1', timestamp: now, source: 'direct', tiebreakerApplied: false,
+          memo: '샘플 가족 (에이전트·아이디얼리스트 × 셀프)',
+          selfScores: { realist: 48, romanticist: 52, humanist: 60, idealist: 82, agent: 94 },
+          otherScores: { relation: 58, trust: 70, manual: 66, self: 94, culture: 60 },
+          selfPrimary: 'agent', selfSecondary: 'idealist', otherPrimary: 'self'
+        },
+        {
+          id: 'sample_c2_' + (Date.now() + 3), memberId: 'child2', timestamp: now, source: 'direct', tiebreakerApplied: false,
+          memo: '샘플 가족 (로맨티스트·휴머니스트 × 릴레이션)',
+          selfScores: { realist: 54, romanticist: 92, humanist: 84, idealist: 56, agent: 46 },
+          otherScores: { relation: 92, trust: 62, manual: 48, self: 64, culture: 74 },
+          selfPrimary: 'romanticist', selfSecondary: 'humanist', otherPrimary: 'relation'
+        }
+      ];
+      familyMembers.child2.active = true;
+      for (const s of samples) await persistRecord(s);
+      loadMemberIntoAnalysis(selectedMemberId);
+      if (currentTab === 'family') renderFamilyAnalysis();
+      showToast('4인 가족 샘플 데이터가 채워졌습니다! [3. 가족 조합 & 역학] 탭을 확인해 보세요.');
+    };
+
+    // =====================================================================
+    // 4. 탭 1: 개인 검사 (성인 / 어린이 자동 전환 + 타이브레이커)
+    // =====================================================================
+    function getActiveQuestions() {
+      const isChild = familyMembers[selectedMemberId].role === 'child';
+      const base = isChild ? KIDS_QUESTIONS : ADULT_QUESTIONS;
+      return surveyMode === 'quick' ? base.filter((q) => q.quick) : base;
+    }
+
+    function renderSurveyView() {
+      const m = familyMembers[selectedMemberId];
+      const isChild = m.role === 'child';
+
+      const badge = document.getElementById('survey-target-badge');
+      badge.textContent = isChild ? `🌱 어린이 부모관찰 모드 · ${m.name} (${m.age})` : `💼 성인 자가검사 모드 · ${m.name}`;
+      badge.className = `status-badge ${isChild ? 'status-harmony' : 'status-balance'}`;
+
+      document.getElementById('survey-title').textContent = isChild
+        ? `${m.name}의 기질(부모 관찰) & 원하는 인정 코드 검사`
+        : `${m.name}의 WPI 자기평가 & 타인평가 검사`;
+      document.getElementById('survey-desc').textContent = isChild
+        ? '1단계는 부모가 관찰한 아이 행동을 체크하고, 2단계는 노란색 놀이 질문 팁을 활용해 아이의 반응을 체크하세요.'
+        : '현재 내가 느끼는 나(1단계)와 내가 지향하는 기준(2단계)을 1~5점으로 응답하세요.';
+
+      document.getElementById('step1-title').textContent = isChild ? '부모 관찰 체크 (아이 기질 · 자기평가)' : '자기평가 (현재 내가 느끼는 나)';
+      document.getElementById('step1-sub').textContent = isChild ? '최근 한 달간 집·유치원·놀이터에서 보인 평소 행동을 체크하세요.' : '평소 나의 감정, 생각, 행동 습관에 가까운 정도를 선택하세요.';
+      document.getElementById('step2-title').textContent = isChild ? '칭찬·놀이 반응 체크 (인정 코드 · 타인평가)' : '타인평가 (내가 지향하는 나 / 보이고 싶은 모습)';
+      document.getElementById('step2-sub').textContent = isChild ? '아이가 어떤 반응에 눈이 반짝이는지 체크하세요.' : '내가 추구하는 삶의 기준이나 인정받고 싶은 방향을 선택하세요.';
+
+      document.getElementById('mode-btn-precision').classList.toggle('child-mode', isChild);
+      document.getElementById('mode-btn-quick').classList.toggle('child-mode', isChild);
+
+      const list = getActiveQuestions();
+      const selfEl = document.getElementById('self-questions');
+      const otherEl = document.getElementById('other-questions');
+      selfEl.innerHTML = ''; otherEl.innerHTML = '';
+
+      list.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.id = `q-card-${q.id}`;
+        card.className = 'q-card';
+        const isSelf = q.axis === 'self';
+
+        card.innerHTML = `
+          <div class="q-head">
+            <span class="q-num ${isSelf ? 'self' : 'other'}">Q${idx + 1}</span>
+            <div>
+              <span class="q-text">${q.text}</span>
+              ${surveyMode === 'precision' ? `<span class="q-domain">${q.domain}</span>` : ''}
+            </div>
+          </div>
+          ${q.askTip ? `<div class="kid-ask-tip">💬 아이에게 이렇게 물어보세요: ${q.askTip}</div>` : ''}
+          <div class="likert-grid">
+            ${[1, 2, 3, 4, 5].map((v) => {
+              const sel = answers[q.id] === v ? (isSelf ? 'selected-self' : 'selected-other') : '';
+              const sub = v === 1 ? '전혀 아니다' : v === 3 ? '보통' : v === 5 ? '매우 그렇다' : '&nbsp;';
+              return `<button type="button" class="likert-btn ${sel}" data-val="${v}" onclick="selectAnswer(${q.id}, ${v})"><span>${v}</span><span class="sub">${sub}</span></button>`;
+            }).join('')}
+          </div>
+          <div class="mobile-scale-hint"><span>전혀 아니다</span><span>보통</span><span>매우 그렇다</span></div>
+        `;
+        (isSelf ? selfEl : otherEl).appendChild(card);
+      });
+      updateProgress();
+    }
+
+    window.setSurveyMode = function(mode) {
+      surveyMode = mode;
+      document.getElementById('mode-btn-precision').classList.toggle('active', mode === 'precision');
+      document.getElementById('mode-btn-quick').classList.toggle('active', mode === 'quick');
+      document.getElementById('validation-banner').classList.add('hidden');
+      renderSurveyView();
+    };
+
+    window.selectAnswer = function(qId, val) {
+      answers[qId] = val;
+      const list = getActiveQuestions();
+      const q = list.find((item) => item.id === qId);
+      const card = document.getElementById(`q-card-${qId}`);
+      if (card && q) {
+        card.classList.remove('highlight-error');
+        const selClass = q.axis === 'self' ? 'selected-self' : 'selected-other';
+        card.querySelectorAll('.likert-btn').forEach((btn) => btn.classList.toggle(selClass, Number(btn.dataset.val) === val));
+      }
+      document.getElementById('validation-banner').classList.add('hidden');
+      updateProgress();
+    };
+
+    function updateProgress() {
+      const list = getActiveQuestions();
+      const count = list.filter((q) => Boolean(answers[q.id])).length;
+      const pct = Math.round((count / list.length) * 100);
+      document.getElementById('progress-label').textContent = `${count} / ${list.length} 문항`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+    }
+
+    window.loadPreviousAnswers = function() {
+      const found = historyRecords.find((r) => r.memberId === selectedMemberId && r.source === surveyMode && r.answers);
+      if (!found) {
+        showToast(`${familyMembers[selectedMemberId].name}의 이전 ${surveyMode === 'precision' ? '40문항' : '20문항'} 응답 기록이 없습니다.`);
+        return;
+      }
+      answers = { ...found.answers };
+      renderSurveyView();
+      showToast('이전 응답을 불러왔습니다. 달라진 문항만 수정해 보세요!');
+    };
+
+    window.fillSurveySample = function() {
+      const isChild = familyMembers[selectedMemberId].role === 'child';
+      const preset = isChild
+        ? { realist: 2, romanticist: 3, humanist: 3, idealist: 4, agent: 5, relation: 3, trust: 4, manual: 3, self: 5, culture: 3 }
+        : { realist: 3, romanticist: 2, humanist: 4, idealist: 3, agent: 5, relation: 3, trust: 5, manual: 4, self: 3, culture: 2 };
+      getActiveQuestions().forEach((q) => { answers[q.id] = preset[q.type]; });
+      renderSurveyView();
+      showToast('샘플 응답이 자동으로 채워졌습니다.');
+    };
+
+    window.resetAnswers = function() {
+      answers = {};
+      renderSurveyView();
+      document.getElementById('validation-banner').classList.add('hidden');
+    };
+
+    window.submitSurvey = function() {
+      const list = getActiveQuestions();
+      const missingIdx = list.findIndex((q) => !answers[q.id]);
+      if (missingIdx >= 0) {
+        const missing = list[missingIdx];
+        const rem = list.filter((q) => !answers[q.id]).length;
+        const banner = document.getElementById('validation-banner');
+        banner.textContent = `아직 응답하지 않은 문항이 ${rem}개 있습니다. Q${missingIdx + 1} 문항부터 확인해 주세요.`;
+        banner.classList.remove('hidden');
+        const card = document.getElementById(`q-card-${missing.id}`);
+        if (card) { card.classList.add('highlight-error'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return;
+      }
+
+      const maxPerType = surveyMode === 'precision' ? 20 : 10;
+      const selfRaw = { realist: 0, romanticist: 0, humanist: 0, idealist: 0, agent: 0 };
+      const otherRaw = { relation: 0, trust: 0, manual: 0, self: 0, culture: 0 };
+      const usedAnswers = {};
+      list.forEach((q) => {
+        usedAnswers[q.id] = answers[q.id];
+        if (q.axis === 'self') selfRaw[q.type] += answers[q.id];
+        else otherRaw[q.type] += answers[q.id];
+      });
+
+      const selfScores = {}, otherScores = {};
+      SELF_KEYS.forEach((k) => { selfScores[k] = Math.round((selfRaw[k] / maxPerType) * 100); });
+      OTHER_KEYS.forEach((k) => { otherScores[k] = Math.round((otherRaw[k] / maxPerType) * 100); });
+
+      pendingSurveyCalc = { memberId: selectedMemberId, source: surveyMode, answers: usedAnswers, selfScores, otherScores, tiebreakerApplied: false };
+
+      if (surveyMode === 'precision') {
+        const sRank = Object.entries(selfScores).sort((a, b) => b[1] - a[1]);
+        const oRank = Object.entries(otherScores).sort((a, b) => b[1] - a[1]);
+        const queue = [];
+        if (sRank[0][1] - sRank[1][1] <= 5) queue.push({ axis: 'self', a: sRank[0][0], b: sRank[1][0], label: '자기평가 1·2순위 경합' });
+        else if (sRank[1][1] - sRank[2][1] <= 5) queue.push({ axis: 'self', a: sRank[1][0], b: sRank[2][0], label: '자기평가 2·3순위 경합' });
+        if (oRank[0][1] - oRank[1][1] <= 5) queue.push({ axis: 'other', a: oRank[0][0], b: oRank[1][0], label: '타인평가 1·2순위 경합' });
+
+        if (queue.length > 0) {
+          tbQueue = queue; tbIndex = 0;
+          openTiebreakerModal();
+          return;
+        }
+      }
+      finalizeSurveyResult();
+    };
+
+    function openTiebreakerModal() {
+      const item = tbQueue[tbIndex];
+      const map = item.axis === 'self' ? SELF_META : OTHER_META;
+      const isChild = familyMembers[pendingSurveyCalc.memberId].role === 'child';
+
+      document.getElementById('tb-progress').textContent = `${tbIndex + 1} / ${tbQueue.length}`;
+      document.getElementById('tb-subtitle').innerHTML = `<strong>[${item.label}]</strong> ${map[item.a].name} vs ${map[item.b].name} 중 <strong>${isChild ? '우리 아이에게 더 가까운 모습' : '더 나답다고 느껴지는 쪽'}</strong>을 선택해 주세요. (+4점 정밀 보정)`;
+
+      document.getElementById('tb-choices').innerHTML = [item.a, item.b].map((k, i) => `
+        <button type="button" class="tb-choice-btn" onclick="selectTiebreaker('${item.axis}', '${k}')">
+          <span class="tb-choice-tag">선택 ${i === 0 ? 'A' : 'B'} · ${map[k].name} (${map[k].short})</span>
+          <span class="tb-choice-text">${item.axis === 'self' ? (isChild ? SELF_META[k].kidCore : SELF_META[k].adultCore) : (isChild ? OTHER_META[k].kidGood : OTHER_META[k].adultMod)}</span>
+        </button>
+      `).join('');
+      document.getElementById('tiebreaker-modal').classList.remove('hidden');
+    }
+
+    window.selectTiebreaker = function(axis, chosenKey) {
+      if (axis === 'self') pendingSurveyCalc.selfScores[chosenKey] = Math.min(100, pendingSurveyCalc.selfScores[chosenKey] + 4);
+      else pendingSurveyCalc.otherScores[chosenKey] = Math.min(100, pendingSurveyCalc.otherScores[chosenKey] + 4);
+      pendingSurveyCalc.tiebreakerApplied = true;
+      tbIndex++;
+      if (tbIndex < tbQueue.length) openTiebreakerModal();
+      else { document.getElementById('tiebreaker-modal').classList.add('hidden'); finalizeSurveyResult(); }
+    };
+
+    window.skipTiebreakers = function() {
+      document.getElementById('tiebreaker-modal').classList.add('hidden');
+      finalizeSurveyResult();
+    };
+
+    async function finalizeSurveyResult() {
+      const { memberId, source, answers: usedAnswers, selfScores, otherScores, tiebreakerApplied } = pendingSurveyCalc;
+      const sRank = Object.entries(selfScores).sort((a, b) => b[1] - a[1]);
+      const oRank = Object.entries(otherScores).sort((a, b) => b[1] - a[1]);
+
+      const rec = {
+        id: `fwpi_${memberId}_${Date.now()}`,
+        memberId,
+        timestamp: new Date().toISOString(),
+        source,
+        tiebreakerApplied,
+        memo: `${source === 'precision' ? '정밀 40문항' : '빠른 20문항'} 검사 완료`,
+        answers: usedAnswers,
+        selfScores,
+        otherScores,
+        selfPrimary: sRank[0][0],
+        selfSecondary: sRank[1][0],
+        otherPrimary: oRank[0][0]
+      };
+
+      activeAnalysis = rec;
+      await persistRecord(rec);
+      personalSubTab = 'dynamics';
+      renderAnalysisUI();
+      switchTab('analysis');
+      showToast(`${familyMembers[memberId].name}의 검사 결과가 저장되었습니다.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =====================================================================
+    // 5. 탭 2: 빠른 조합 & 개인 심층 분석
+    // =====================================================================
+    function initQuickSelectOptions() {
+      document.getElementById('dir-self1').innerHTML = SELF_KEYS.map((k) => `<option value="${k}">${SELF_META[k].name} (${SELF_META[k].short})</option>`).join('');
+      document.getElementById('dir-self2').innerHTML = SELF_KEYS.map((k) => `<option value="${k}">${SELF_META[k].name} (${SELF_META[k].short})</option>`).join('');
+      document.getElementById('dir-other1').innerHTML = OTHER_KEYS.map((k) => `<option value="${k}">${OTHER_META[k].name} (${OTHER_META[k].short})</option>`).join('');
+    }
+
+    function loadMemberIntoAnalysis(memberId) {
+      const rec = getLatestRecord(memberId);
+      if (rec) {
+        activeAnalysis = JSON.parse(JSON.stringify(rec));
+      } else {
+        const isChild = familyMembers[memberId].role === 'child';
+        activeAnalysis = {
+          id: `draft_${memberId}_${Date.now()}`,
+          memberId,
+          timestamp: new Date().toISOString(),
+          source: 'direct',
+          tiebreakerApplied: false,
+          memo: '',
+          selfScores: isChild ? { realist: 50, romanticist: 54, humanist: 62, idealist: 80, agent: 92 } : { realist: 56, romanticist: 60, humanist: 88, idealist: 62, agent: 68 },
+          otherScores: isChild ? { relation: 60, trust: 68, manual: 62, self: 92, culture: 58 } : { relation: 90, trust: 74, manual: 62, self: 60, culture: 64 },
+          selfPrimary: isChild ? 'agent' : 'humanist',
+          selfSecondary: isChild ? 'idealist' : 'agent',
+          otherPrimary: isChild ? 'self' : 'relation'
+        };
+      }
+      personalSubTab = 'dynamics';
+      renderAnalysisUI();
+    }
+
+    window.onQuickSelectChange = function() {
+      const s1 = document.getElementById('dir-self1').value;
+      const s2El = document.getElementById('dir-self2');
+      if (s2El.value === s1) s2El.value = SELF_KEYS.find((k) => k !== s1);
+      const s2 = s2El.value;
+      const o1 = document.getElementById('dir-other1').value;
+
+      SELF_KEYS.forEach((k) => { activeAnalysis.selfScores[k] = k === s1 ? 94 : k === s2 ? 80 : 52; });
+      OTHER_KEYS.forEach((k) => { activeAnalysis.otherScores[k] = k === o1 ? 94 : 58; });
+      activeAnalysis.selfPrimary = s1;
+      activeAnalysis.selfSecondary = s2;
+      activeAnalysis.otherPrimary = o1;
+      activeAnalysis.source = 'direct';
+      activeAnalysis.tiebreakerApplied = false;
+      renderAnalysisUI();
+    };
+
+    window.toggleSliders = function() {
+      const wrap = document.getElementById('sliders-wrap');
+      const isHidden = wrap.classList.toggle('hidden');
+      document.getElementById('slider-toggle-btn').textContent = isHidden ? '세부 슬라이더 열기 ▾' : '세부 슬라이더 닫기 ▴';
+    };
+
+    window.updateAnalysisSlider = function(axis, key, val) {
+      const num = Number(val);
+      if (axis === 'self') {
+        activeAnalysis.selfScores[key] = num;
+        const ranked = Object.entries(activeAnalysis.selfScores).sort((a, b) => b[1] - a[1]);
+        activeAnalysis.selfPrimary = ranked[0][0];
+        activeAnalysis.selfSecondary = ranked[1][0];
+      } else {
+        activeAnalysis.otherScores[key] = num;
+        const ranked = Object.entries(activeAnalysis.otherScores).sort((a, b) => b[1] - a[1]);
+        activeAnalysis.otherPrimary = ranked[0][0];
+      }
+      activeAnalysis.source = 'direct';
+      renderAnalysisUI();
+    };
+
+    window.saveCurrentAnalysisToProfile = async function() {
+      const memo = document.getElementById('memo-input').value.trim();
+      const rec = {
+        ...JSON.parse(JSON.stringify(activeAnalysis)),
+        id: `fwpi_${selectedMemberId}_${Date.now()}`,
+        memberId: selectedMemberId,
+        timestamp: new Date().toISOString(),
+        memo: memo || '빠른 조합에서 저장'
+      };
+      activeAnalysis = rec;
+      await persistRecord(rec);
+      showToast(`${familyMembers[selectedMemberId].name}의 프로필 및 변화 기록에 저장되었습니다.`);
+    };
+
+    function getAlignment(s1, o1) {
+      const k = `${s1}-${o1}`;
+      if (HARMONY_PAIRS.has(k)) return { score: 88, label: '일치 · 안정 구간', cls: 'status-harmony', color: 'var(--emerald-600)' };
+      if (TENSION_PAIRS.has(k)) return { score: 44, label: '괴리 · 긴장/전환 구간', cls: 'status-tension', color: 'var(--amber-600)' };
+      return { score: 68, label: '균형 · 조율 구간', cls: 'status-balance', color: 'var(--indigo-600)' };
+    }
+
+    function renderAnalysisUI() {
+      const m = familyMembers[selectedMemberId];
+      const isChild = m.role === 'child';
+      const res = activeAnalysis;
+
+      const badge = document.getElementById('ana-member-badge');
+      badge.textContent = isChild ? `🌱 어린이 분석 대상: ${m.name} (${m.age})` : `💼 성인 분석 대상: ${m.name}`;
+      badge.className = `status-badge ${isChild ? 'status-harmony' : 'status-balance'}`;
+
+      document.getElementById('lbl-self1').textContent = isChild ? '아이 기질 1순위 (자기평가)' : '자기평가 1순위 (주 성향)';
+      document.getElementById('lbl-self2').textContent = isChild ? '아이 기질 2순위 (보조 기질)' : '자기평가 2순위 (보조 성향)';
+      document.getElementById('lbl-other1').textContent = isChild ? '원하는 인정 코드 (타인평가)' : '타인평가 1순위 (지향 기준)';
+
+      document.getElementById('dir-self1').value = res.selfPrimary;
+      document.getElementById('dir-self2').value = res.selfSecondary;
+      document.getElementById('dir-other1').value = res.otherPrimary;
+      document.getElementById('memo-input').value = res.memo || '';
+
+      // 슬라이더 갱신
+      document.getElementById('self-sliders').innerHTML = SELF_KEYS.map((k) => `
+        <div class="slider-row">
+          <label>${SELF_META[k].name}</label>
+          <input type="range" min="0" max="100" step="2" value="${res.selfScores[k]}" oninput="updateAnalysisSlider('self', '${k}', this.value)" />
+          <span class="slider-val">${res.selfScores[k]}</span>
+        </div>
+      `).join('');
+      document.getElementById('other-sliders').innerHTML = OTHER_KEYS.map((k) => `
+        <div class="slider-row other-slider">
+          <label>${OTHER_META[k].name}</label>
+          <input type="range" min="0" max="100" step="2" value="${res.otherScores[k]}" oninput="updateAnalysisSlider('other', '${k}', this.value)" />
+          <span class="slider-val">${res.otherScores[k]}</span>
+        </div>
+      `).join('');
+
+      // 요약 헤더
+      const s1 = SELF_META[res.selfPrimary], s2 = SELF_META[res.selfSecondary], o1 = OTHER_META[res.otherPrimary];
+      const align = getAlignment(res.selfPrimary, res.otherPrimary);
+
+      document.getElementById('res-title').textContent = `${m.name}의 WPI 좌표`;
+      document.getElementById('res-source-badge').textContent = res.source === 'precision' ? '정밀 40문항' : res.source === 'quick' ? '빠른 20문항' : '직접 선택';
+      document.getElementById('res-tb-badge').classList.toggle('hidden', !res.tiebreakerApplied);
+      document.getElementById('res-date').textContent = formatDateTime(res.timestamp);
+
+      document.getElementById('res-combo-badges').innerHTML = `
+        <span class="combo-pill primary"><span class="pill-tag">1순위</span> ${s1.name}</span>
+        <span style="color:var(--text-muted); font-weight:700;">+</span>
+        <span class="combo-pill secondary"><span class="pill-tag">2순위</span> ${s2.name}</span>
+        <span style="color:var(--text-muted); font-weight:700;">×</span>
+        <span class="combo-pill other"><span class="pill-tag">${isChild ? '인정코드' : '타인평가'}</span> ${o1.name}</span>
+      `;
+
+      document.getElementById('res-gauge-score').textContent = `${align.score}%`;
+      const stBadge = document.getElementById('res-status-badge');
+      stBadge.textContent = align.label; stBadge.className = `status-badge ${align.cls}`;
+      const fill = document.getElementById('res-gauge-fill');
+      fill.style.width = `${align.score}%`; fill.style.background = align.color;
+
+      const isSpecialDad = !isChild && res.selfPrimary === 'agent' && res.selfSecondary === 'humanist' && res.otherPrimary === 'trust';
+      document.getElementById('res-oneliner').innerHTML = isSpecialDad
+        ? '목표를 끝까지 해결하는 추진력(에이전트)에 사람을 살피는 따뜻함(휴머니스트)이 결합되고, 이를 듬직한 신뢰와 책임(트러스트)으로 완성하는 <strong>‘따뜻한 해결사’</strong> 구조입니다.'
+        : isChild
+          ? `<strong>${s1.name}(${s1.short})</strong> 기질을 중심으로 <strong>${s2.name}</strong>이 보조하며, <strong>${o1.name}(${o1.short})</strong> 코드를 인정받을 때 가장 환하게 피어나는 아이입니다.`
+          : `내면은 <strong>${s1.name}(${s1.short})</strong>을 중심으로 <strong>${s2.name}</strong>이 보조하며, 삶의 기준으로는 <strong>${o1.name}(${o1.short})</strong>을 지향하는 조합입니다.`;
+
+      // 겹쳐 보는 5축 레이더 차트
+      document.getElementById('overlay-radar').innerHTML = buildOverlayRadarSVG(res.selfScores, res.otherScores);
+
+      // 점수 막대
+      renderBars('self-bars', SELF_KEYS, SELF_META, res.selfScores, res.selfPrimary, 'var(--indigo-600)');
+      renderBars('other-bars', OTHER_KEYS, OTHER_META, res.otherScores, res.otherPrimary, 'var(--emerald-600)');
+
+      // 5개 상황별 서브 탭 렌더링
+      const tabs = isChild
+        ? [
+            { k: 'dynamics', l: '① 핵심 기질' },
+            { k: 'praise', l: '② 칭찬 · 동기' },
+            { k: 'discipline', l: '③ 훈육 · 갈등' },
+            { k: 'peer', l: '④ 또래 · 유치원' },
+            { k: 'watch', l: '⑤ 성장 관찰' }
+          ]
+        : [
+            { k: 'dynamics', l: '① 핵심 역학' },
+            { k: 'work', l: '② 업무 · 성취' },
+            { k: 'relation', l: '③ 대인관계' },
+            { k: 'stress', l: '④ 스트레스 · 회복' },
+            { k: 'watch', l: '⑤ 변화 관찰' }
+          ];
+
+      if (!tabs.some((t) => t.k === personalSubTab)) personalSubTab = 'dynamics';
+      document.getElementById('personal-sub-tabs').innerHTML = tabs.map((t) =>
+        `<button type="button" class="sub-tab-btn ${personalSubTab === t.k ? 'active' : ''}" onclick="switchPersonalSubTab('${t.k}')">${t.l}</button>`
+      ).join('');
+
+      renderPersonalSubTabBody(isChild, res, isSpecialDad);
+      updateAllPrompts();
+    }
+
+    window.switchPersonalSubTab = function(k) {
+      personalSubTab = k;
+      renderAnalysisUI();
+    };
+
+    function renderPersonalSubTabBody(isChild, res, isSpecialDad) {
+      const s1 = SELF_META[res.selfPrimary], s2 = SELF_META[res.selfSecondary], o1 = OTHER_META[res.otherPrimary];
+      const body = document.getElementById('deep-analysis-body');
+
+      if (!isChild) {
+        if (personalSubTab === 'dynamics') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-indigo">
+              <div class="insight-title">🧩 강점 및 내면 작동 원리</div>
+              <p class="insight-text">${isSpecialDad
+                ? '감정에 휘둘리지 않고 일을 깔끔하게 처리하는 에이전트 기질 아래, 주변 사람들의 기분을 놓치지 않는 휴머니스트 감수성이 살아 있습니다. 여기에 트러스트 기준이 더해져 성과와 관계 어느 한쪽도 포기하지 않는 듬직한 구조입니다.'
+                : `주 성향 <strong>${s1.name}</strong>(${s1.adultCore})이 기본 엔진으로 작동하고 2순위 <strong>${s2.name}</strong>이 균형을 잡습니다. 여기에 <strong>${o1.name}</strong> 기준이 결합되어 ${o1.adultMod}`}</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">🚨 현실적 단점 · 사각지대 (팩트체크)</div>
+              <p class="insight-text">${isSpecialDad
+                ? '<strong>[전용 팩트체크]</strong> 성과(에이전트)·사람(휴머니스트)·신뢰(트러스트) 세 마리 토끼를 전부 잡으려다 스스로 과부하를 설계합니다. 겉으로는 합리적이지만 속으로는 "내가 다 책임지고 해결해야 직성이 풀리는" 강한 통제 욕구가 작동하고 있을 가능성이 높습니다.'
+                : `${o1.adultBlind} 또한 압박 시 <strong>${s1.name}</strong>의 그림자가 작동하여 ${s1.adultShadow}`}</p>
+            </div>
+          </div>`;
+        } else if (personalSubTab === 'work') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">🚀 일하는 방식 & 핵심 강점</div>
+              <p class="insight-text">${s1.adultWork} 보조 성향(${s2.name})의 강점까지 상황에 맞게 꺼내 쓰며, ${o1.name} 기준으로 완성도를 높입니다.</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">⚠️ 업무 함정 · 현실적 단점 (팩트체크)</div>
+              <p class="insight-text">${isSpecialDad
+                ? '남에게 일을 맡겼다가 기준에 못 미치면 답답해서 결국 본인이 떠안아 버리는 <strong>위임 실패</strong>가 반복됩니다. 느린 동료를 보며 속으로 냉소적이 되면서도 좋은 사람(휴머니스트) 때문에 티를 못 내고 속병이 깊어집니다.'
+                : `${s1.adultWorkTrap} 특히 ${o1.adultBlind}`}</p>
+            </div>
+          </div>`;
+        } else if (personalSubTab === 'relation') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">🤝 대인관계 강점</div>
+              <p class="insight-text">${s1.adultRel} 주변에서는 ${o1.name}(${o1.short})의 매력을 지닌 사람으로 신뢰받습니다.</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">⚡ 주변이 느끼는 피로감 · 갈등 함정</div>
+              <p class="insight-text">${isSpecialDad
+                ? '주변 사람들은 당신을 의지하면서도 "항상 완벽히 해결하려 들어 가볍게 기대기엔 벽이 느껴진다"고 생각할 수 있습니다. "내가 해결하면 돼"라며 속마음을 감추다 어느 날 마음속에서 상대를 정리해 버리는 단절 패턴을 주의하세요.'
+                : s1.adultRelTrap}</p>
+            </div>
+          </div>`;
+        } else if (personalSubTab === 'stress') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">🌿 맞춤형 회복 전략</div>
+              <p class="insight-text">${s1.adultStress}</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">🔥 번아웃 시그널 & 그림자 행동</div>
+              <p class="insight-text">${isSpecialDad
+                ? '한계치에 다다르면 따뜻하던 휴머니스트가 순식간에 꺼지고 차갑고 사무적인 에이전트 모드만 남아 가족·주변을 얼어붙게 만듭니다. "아무 책임도 지지 않는 2시간"을 확보하고 미리 도움을 요청하세요.'
+                : s1.adultShadow}</p>
+            </div>
+          </div>`;
+        } else {
+          body.innerHTML = `<ul class="watch-list">
+            <li class="watch-item"><span class="watch-num">1</span><span>최근 3개월간 내 주 성향(${s1.name})의 강점이 과해져 주변과 마찰을 빚은 순간이 있었나요?</span></li>
+            <li class="watch-item"><span class="watch-num">2</span><span>타인평가 기준(${o1.name})을 지키느라 내 진짜 피로나 욕구를 억누른 적은 없었나요?</span></li>
+            <li class="watch-item"><span class="watch-num">3</span><span>보조 성향(${s2.name})이 건강한 완충 역할을 하고 있나요, 아니면 스트레스 시 꺼져버리나요?</span></li>
+          </ul>`;
+        }
+      } else {
+        // 어린이 5개 탭
+        if (personalSubTab === 'dynamics') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-indigo">
+              <div class="insight-title">✨ 빛나는 기질 & 내면 작동 원리</div>
+              <p class="insight-text">주 기질 <strong>${s1.name}</strong>(${s1.kidCore})에 보조 기질 <strong>${s2.name}</strong>이 더해져 있습니다. <strong>${o1.name}(${o1.short})</strong> 코드를 인정받을 때 자존감이 가장 크게 자랍니다.</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">🚨 현실적 약점 · 양육 사각지대 (팩트체크)</div>
+              <p class="insight-text">${s1.kidShadow} 또한 ${o1.kidBlind}</p>
+            </div>
+          </div>`;
+        } else if (personalSubTab === 'praise') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">💚 바로 통하는 마법의 칭찬 & 동기</div>
+              <p class="insight-text">${s1.kidPlay} 아래처럼 <strong>${o1.name}</strong> 스위치를 눌러주는 칭찬이 가장 효과적입니다.</p>
+              <span class="quote-chip">${o1.kidGood}</span>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">🚫 동기를 꺾는 금지 멘트 & 회피 패턴</div>
+              <p class="insight-text">${s1.kidPlayTrap}</p>
+              <span class="quote-chip bad">${o1.kidBad}</span>
+            </div>
+          </div>`;
+        } else if (personalSubTab === 'discipline') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">🧭 효과적인 훈육 원칙</div>
+              <p class="insight-text">아이의 기질(${s1.name})과 인정 코드(${o1.name})를 존중하는 짧은 문장으로 한계를 그어주세요. 감정은 먼저 읽어주되, 규칙은 일관되고 차분하게 유지하는 것이 핵심입니다.</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">⚡ 훈육 시 흔히 빠지는 함정</div>
+              <p class="insight-text">${s1.kidShadow} 이때 부모가 언성을 높이거나 ${o1.kidBad} 식으로 말하면 아이의 방어기제가 더 강하게 작동합니다.</p>
+            </div>
+          </div>`;
+        } else if (personalSubTab === 'peer') {
+          body.innerHTML = `<div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">🎈 또래 · 유치원에서의 강점</div>
+              <p class="insight-text">또래 집단에서 ${s1.name}(${s1.short}) 기질이 자연스럽게 드러나며, ${s2.name} 보조 기질 덕분에 상황에 맞게 어울릴 수 있는 잠재력을 갖고 있습니다.</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">⚠️ 또래 갈등 시 관찰 포인트</div>
+              <p class="insight-text">${s1.kidPlayTrap} 유치원 하원 후 아이가 유독 예민하다면 ${o1.name} 인정 욕구가 채워지지 않았을 가능성이 높습니다.</p>
+            </div>
+          </div>`;
+        } else {
+          body.innerHTML = `<ul class="watch-list">
+            <li class="watch-item"><span class="watch-num">1</span><span>지난 3개월간 아이의 1순위 기질(${s1.name})이 고집이 아닌 건강한 강점으로 발휘된 순간이 늘었나요?</span></li>
+            <li class="watch-item"><span class="watch-num">2</span><span>부모의 기준보다 아이의 인정 코드(${o1.name})로 칭찬해 준 날이 더 많았나요?</span></li>
+            <li class="watch-item"><span class="watch-num">3</span><span>3~6개월 뒤 재측정 시 2순위 기질(${s2.name})이 어떻게 확장되었는지 비교해 보세요.</span></li>
+          </ul>`;
+        }
+      }
+    }
+
+    // =====================================================================
+    // 6. 탭 3: 가족 조합 & 역학 분석 (4개 서브 탭)
+    // =====================================================================
+    window.switchFamilySubTab = function(tab) {
+      familySubTab = tab;
+      document.querySelectorAll('.family-sub').forEach((b) => b.classList.toggle('active', b.dataset.ftab === tab));
+      renderFamilyAnalysis();
+    };
+
+    function renderFamilyAnalysis() {
+      const body = document.getElementById('family-analysis-body');
+      const dadRec = getLatestRecord('dad');
+      const momRec = getLatestRecord('mom');
+      const c1Rec = getLatestRecord('child1');
+      const c2Rec = familyMembers.child2.active ? getLatestRecord('child2') : null;
+
+      if (familySubTab === 'couple') {
+        if (!dadRec || !momRec) {
+          body.innerHTML = buildMissingNotice(['dad', 'mom']);
+          return;
+        }
+        const dS = SELF_META[dadRec.selfPrimary].name, dO = OTHER_META[dadRec.otherPrimary].name;
+        const mS = SELF_META[momRec.selfPrimary].name, mO = OTHER_META[momRec.otherPrimary].name;
+        const sameSelf = dadRec.selfPrimary === momRec.selfPrimary;
+
+        body.innerHTML = `
+          <div style="font-size:13px; font-weight:700; color:var(--violet-700); background:var(--violet-50); padding:10px 14px; border-radius:10px; border:1px solid var(--violet-100);">
+            💑 부부 조합: ${familyMembers.dad.name} [${dS} × ${dO}] ↔ ${familyMembers.mom.name} [${mS} × ${mO}]
+          </div>
+          <div class="split-grid">
+            <div class="insight-block accent-emerald">
+              <div class="insight-title">✨ 부부 시너지 & 소통 강점</div>
+              <p class="insight-text">${sameSelf
+                ? `두 분 모두 <strong>${dS}</strong> 기질이 중심이라 문제 상황을 바라보는 속도와 핵심 포인트가 빠르게 통합니다.`
+                : `<strong>${dS}</strong>(${familyMembers.dad.name})와 <strong>${mS}</strong>(${familyMembers.mom.name})가 서로의 빈틈을 완벽히 보완하는 상호보완적 조합입니다. 가정 내 역할 분담이 자연스럽게 이루어질 때 큰 힘을 발휘합니다.`}</p>
+            </div>
+            <div class="insight-block accent-rose">
+              <div class="insight-title">⚡ 현실적 갈등 트리거 & 양육관 충돌 (팩트체크)</div>
+              <p class="insight-text">${dadRec.otherPrimary !== momRec.otherPrimary
+                ? `가장 큰 충돌 지점은 타인평가 기준의 차이입니다. ${familyMembers.dad.name}는 <strong>${dO}</strong>을, ${familyMembers.mom.name}는 <strong>${mO}</strong>을 최우선으로 여겨, 아이 훈육이나 집안 의사결정에서 "왜 저렇게 대처하지?"라는 답답함이 쌓이기 쉽습니다.`
+                : `두 분 모두 <strong>${dO}</strong> 기준이 강해 집안의 원칙은 탄탄하지만, 서로 "내가 더 맞다"며 양보 없는 주도권 싸움으로 번질 위험이 있습니다.`}</p>
+            </div>
+          </div>
+          <div class="insight-block accent-violet">
+            <div class="insight-title">🧭 부부 현실 조율 팁</div>
+            <p class="insight-text">갈등이 생길 때 상대의 방식을 고치려 하기보다 <strong>“당신은 ${mO}/${dO} 관점에서 걱정하는구나, 나는 이런 관점이었어”</strong>라고 서로의 기준 이름을 먼저 불러주는 것만으로도 감정 소모가 절반 이하로 줄어듭니다.</p>
+          </div>
+        `;
+      } else if (familySubTab === 'parent_c1' || familySubTab === 'parent_c2') {
+        const isC2 = familySubTab === 'parent_c2';
+        if (isC2 && !familyMembers.child2.active) {
+          body.innerHTML = `<div class="empty-state"><p style="margin-bottom:12px; color:var(--text-muted);">현재 둘째 프로필이 비활성화(아이 1명 모드) 상태입니다.</p><button type="button" class="btn btn-emerald btn-sm" onclick="toggleChild2Active(true)">둘째 프로필 활성화하기</button></div>`;
+          return;
+        }
+        const cKey = isC2 ? 'child2' : 'child1';
+        const cRec = isC2 ? c2Rec : c1Rec;
+        if (!cRec || (!dadRec && !momRec)) {
+          body.innerHTML = buildMissingNotice(['dad', 'mom', cKey]);
+          return;
+        }
+
+        const cName = familyMembers[cKey].name;
+        const cS = SELF_META[cRec.selfPrimary].name, cO = OTHER_META[cRec.otherPrimary].name;
+
+        const buildPairCard = (pKey, pRec) => {
+          if (!pRec) return `<div class="insight-block"><div class="insight-title">${familyMembers[pKey].name} 미측정</div><p class="insight-text">프로필을 저장하면 궁합이 표시됩니다.</p></div>`;
+          const pName = familyMembers[pKey].name;
+          const pS = SELF_META[pRec.selfPrimary].name, pO = OTHER_META[pRec.otherPrimary].name;
+          const clashText = pRec.selfPrimary === cRec.selfPrimary
+            ? `기질(${pS})이 닮아 이해는 빠르지만, 서로 고집과 주도권이 정면 충돌하는 <strong>거울 갈등</strong>이 잦습니다.`
+            : `부모의 <strong>${pS}·${pO}</strong> 속도/기준을 아이(<strong>${cS}·${cO}</strong>)에게 그대로 적용할 때 엇박자가 발생합니다. 아이의 핵심 스위치인 <strong>${cO}</strong> 언어로 번역해 주세요.`;
+
+          return `
+            <div class="card" style="padding:16px;">
+              <div style="font-size:13.5px; font-weight:800; color:var(--indigo-700); margin-bottom:10px;">
+                ${pName} [${pS}×${pO}] ↔ ${cName} [${cS}×${cO}]
+              </div>
+              <div class="split-grid">
+                <div class="insight-block accent-emerald">
+                  <div class="insight-title">🤝 양육 시너지 & 추천 칭찬</div>
+                  <p class="insight-text">${pName}의 강점이 ${cName}에게 든든한 울타리가 됩니다.</p>
+                  <span class="quote-chip">${OTHER_META[cRec.otherPrimary].kidGood}</span>
+                </div>
+                <div class="insight-block accent-rose">
+                  <div class="insight-title">⚡ 엇박자 포인트 (팩트체크)</div>
+                  <p class="insight-text">${clashText}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        body.innerHTML = buildPairCard('dad', dadRec) + buildPairCard('mom', momRec) + (isC2 && c1Rec ? `
+          <div class="insight-block accent-amber">
+            <div class="insight-title">💡 ${familyMembers.child1.name}(첫째)와 다르게 대해야 할 포인트</div>
+            <p class="insight-text">첫째는 <strong>${SELF_META[c1Rec.selfPrimary].name}·${OTHER_META[c1Rec.otherPrimary].name}</strong> 코드인 반면, 둘째는 <strong>${cS}·${cO}</strong> 코드입니다. 첫째에게 먹히던 훈육·칭찬 방식을 둘째에게 똑같이 쓰면 역효과가 날 수 있으니, 둘째에게는 반드시 <strong>${cO}</strong> 중심으로 접근하세요.</p>
+          </div>
+        ` : '');
+      } else if (familySubTab === 'siblings_all') {
+        const activeRecs = ['dad', 'mom', 'child1', 'child2']
+          .filter((id) => familyMembers[id].active && getLatestRecord(id))
+          .map((id) => ({ member: familyMembers[id], rec: getLatestRecord(id) }));
+
+        if (activeRecs.length < 2) {
+          body.innerHTML = buildMissingNotice(['dad', 'mom', 'child1', 'child2']);
+          return;
+        }
+
+        // 1) 형제/자매 궁합
+        let sibHtml = '';
+        if (c1Rec && c2Rec) {
+          const c1S = SELF_META[c1Rec.selfPrimary].name, c1O = OTHER_META[c1Rec.otherPrimary].name;
+          const c2S = SELF_META[c2Rec.selfPrimary].name, c2O = OTHER_META[c2Rec.otherPrimary].name;
+          const same = c1Rec.selfPrimary === c2Rec.selfPrimary;
+          sibHtml = `
+            <div style="font-size:13px; font-weight:700; color:var(--violet-700); background:var(--violet-50); padding:10px 14px; border-radius:10px; border:1px solid var(--violet-100);">
+              👧👦 형제/자매 조합: ${familyMembers.child1.name} [${c1S}×${c1O}] ↔ ${familyMembers.child2.name} [${c2S}×${c2O}]
+            </div>
+            <div class="split-grid">
+              <div class="insight-block accent-emerald">
+                <div class="insight-title">🌈 형제/자매 시너지</div>
+                <p class="insight-text">${same
+                  ? `두 아이 모두 <strong>${c1S}</strong> 기질이라 좋아하는 놀이 코드가 잘 맞아 함께 몰입할 때 엄청난 에너지를 냅니다.`
+                  : `<strong>${c1S}</strong>(첫째)와 <strong>${c2S}</strong>(둘째)가 서로 다른 역할을 자연스럽게 나누어 놀며 사회성과 균형 감각을 키워가는 좋은 조합입니다.`}</p>
+              </div>
+              <div class="insight-block accent-rose">
+                <div class="insight-title">🥊 싸움 트리거 & 부모 중재 매뉴얼</div>
+                <p class="insight-text">${same
+                  ? `같은 기질(${c1S})끼리 <strong>주도권과 1등 자리를 두고 정면충돌</strong>하기 쉽습니다. 싸울 때 "누가 먼저 그랬어?"라고 재판하지 말고, 각자의 영역과 순서를 명확히 분리해 주세요.`
+                  : `첫째는 <strong>${c1O}</strong>, 둘째는 <strong>${c2O}</strong>을 원해 서로 억울함을 느끼는 지점이 다릅니다. 중재할 때 똑같이 대하려 하기보다 첫째에겐 ${c1O} 인정, 둘째에겐 ${c2O} 위로를 각각 따로 건네는 것이 핵심입니다.`}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          sibHtml = `<div class="insight-block"><div class="insight-title">형제/자매 궁합</div><p class="insight-text">첫째와 둘째 프로필이 모두 저장되면 두 아이의 기질 충돌 및 중재 매뉴얼이 표시됩니다.</p></div>`;
+        }
+
+        // 2) 가족 전체 에너지 균형표
+        const avgSelf = {};
+        SELF_KEYS.forEach((k) => {
+          avgSelf[k] = Math.round(activeRecs.reduce((acc, x) => acc + x.rec.selfScores[k], 0) / activeRecs.length);
+        });
+        const sortedEnergy = Object.entries(avgSelf).sort((a, b) => b[1] - a[1]);
+        const topE = SELF_META[sortedEnergy[0][0]], lowE = SELF_META[sortedEnergy[sortedEnergy.length - 1][0]];
+
+        const energyBars = SELF_KEYS.map((k) => `
+          <div class="bar-row">
+            <span class="bar-name ${k === sortedEnergy[0][0] ? 'top1' : ''}">${SELF_META[k].name} (${SELF_META[k].short})</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${avgSelf[k]}%; background:${k === sortedEnergy[0][0] ? 'var(--violet-600)' : '#94a3b8'};"></div></div>
+            <span class="bar-val">${avgSelf[k]}</span>
+          </div>
+        `).join('');
+
+        body.innerHTML = sibHtml + `
+          <div class="card" style="padding:16px; margin-top:4px;">
+            <h3 style="font-size:14.5px; font-weight:800; color:var(--violet-700); margin-bottom:6px;">🏠 우리 가족 전체 에너지 균형표 (${activeRecs.length}인 평균)</h3>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+              우리 집은 <strong>${topE.name}(${topE.short})</strong> 에너지가 가장 높고, <strong>${lowE.name}(${lowE.short})</strong> 에너지가 상대적으로 낮습니다. 가족 회의나 주말 계획을 세울 때 부족한 <strong>${lowE.short}</strong> 요소를 의식적으로 챙겨주면 집안 분위기가 훨씬 안정됩니다.
+            </p>
+            <div class="score-bars">${energyBars}</div>
+          </div>
+        `;
+      }
+      updateAllPrompts();
+    }
+
+    function buildMissingNotice(neededIds) {
+      const missing = neededIds.filter((id) => familyMembers[id].active && !getLatestRecord(id)).map((id) => familyMembers[id].name);
+      return `
+        <div class="empty-state">
+          <div style="font-size:28px; margin-bottom:8px;">🧩</div>
+          <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+            조합 분석을 위해 <strong>${missing.join(', ')}</strong>의 WPI 데이터가 필요합니다.<br/>
+            상단 프로필을 눌러 검사/설정을 하거나 샘플 가족 데이터를 채워보세요.
+          </p>
+          <button type="button" class="btn btn-violet btn-sm" onclick="fillSampleFamily()">✨ 샘플 가족 채우고 바로 보기</button>
+        </div>
+      `;
+    }
+
+    // =====================================================================
+    // 7. 황상민 박사님 스타일 Gemini 상담 프롬프트 생성기 (개인/가족 통합)
+    // =====================================================================
+    window.syncPromptScope = function(val) {
+      promptScope = val;
+      document.getElementById('p-scope-1').value = val;
+      document.getElementById('p-scope-2').value = val;
+      updateAllPrompts();
+    };
+    window.syncPromptStyle = function(val) {
+      promptStyle = val;
+      document.getElementById('p-style-1').value = val;
+      document.getElementById('p-style-2').value = val;
+      updateAllPrompts();
+    };
+    window.syncPromptConcern = function(val) {
+      promptConcern = val;
+      document.getElementById('p-concern-1').value = val;
+      document.getElementById('p-concern-2').value = val;
+      updateAllPrompts();
+    };
+
+    function updateAllPrompts() {
+      const styleInst = promptStyle === 'fact'
+        ? '당신은 WPI 개발자 황상민 박사의 심리 분석 프레임워크와 말투를 구사하는 심리·가족상담 전문가입니다. 듣기 좋은 위로보다 본질을 꿰뚫는 단호하고 직설적인 통찰(팩트폭격), 자기합리화 해체, 현실 직시를 최우선으로 상담해 주세요.'
+        : promptStyle === 'coaching'
+        ? '당신은 WPI 심리·가족 분석 프레임워크에 정통한 현실적 코치입니다. 원인 진단 후 오늘 당장 실행할 수 있는 구체적인 대화 스크립트와 행동 전략 중심으로 코칭해 주세요.'
+        : '당신은 WPI 심리·가족 분석 프레임워크에 정통한 따뜻한 심리상담가입니다. 정서적 피로를 먼저 공감하고 어루만져 주되, 내면의 간극과 사각지대를 차분하고 명쾌하게 짚어 주세요.';
+
+      const formatMemberBlock = (id, rec) => {
+        if (!rec) return `- ${familyMembers[id].name}(${familyMembers[id].age}): 미측정`;
+        const m = familyMembers[id];
+        const sLine = SELF_KEYS.map((k) => `${SELF_META[k].name} ${rec.selfScores[k]}`).join(', ');
+        const oLine = OTHER_KEYS.map((k) => `${OTHER_META[k].name} ${rec.otherScores[k]}`).join(', ');
+        return [
+          `■ ${m.name} (${m.role === 'adult' ? '성인' : m.age})`,
+          `  - 조합: ${SELF_META[rec.selfPrimary].name}(1순위) + ${SELF_META[rec.selfSecondary].name}(2순위) × ${OTHER_META[rec.otherPrimary].name}(타인평가)`,
+          `  - 자기평가(100점): ${sLine}`,
+          `  - 타인평가(100점): ${oLine}`
+        ].join('\n');
+      };
+
+      let dataSection = '';
+      let askSection = '';
+
+      if (promptScope === 'personal') {
+        dataSection = formatMemberBlock(selectedMemberId, activeAnalysis);
+        askSection = [
+          `1. 현재 심리 상태에 대한 가감 없는 진단과 팩트체크 (장점뿐 아니라 현실적 단점·사각지대 포함)`,
+          `2. 자기평가와 타인평가 사이의 괴리 및 스스로 속고 있는 자기합리화 함정`,
+          `3. 당장 버려야 할 습관 1가지와 이번 주부터 실행할 현실적 액션 3가지`
+        ].join('\n');
+      } else if (promptScope === 'couple_parent') {
+        dataSection = ['dad', 'mom', 'child1'].map((id) => formatMemberBlock(id, getLatestRecord(id))).join('\n\n');
+        askSection = [
+          `1. 부부(아빠×엄마)의 의사소통 엇박자와 양육관 충돌 지점 팩트체크`,
+          `2. 부모 성향과 아이 성향이 부딪히는 결정적 순간 진단`,
+          `3. 부부가 합의해야 할 공동 훈육 원칙 2가지와 아이 맞춤 칭찬·대화 스크립트`
+        ].join('\n');
+      } else {
+        const ids = ['dad', 'mom', 'child1', ...(familyMembers.child2.active ? ['child2'] : [])];
+        dataSection = ids.map((id) => formatMemberBlock(id, getLatestRecord(id))).join('\n\n');
+        askSection = [
+          `1. 4인 가족 전체의 에너지 균형과 집안에서 가장 쉽게 터지는 갈등 구조 팩트체크`,
+          `2. 첫째와 둘째의 기질 충돌 원인 및 싸울 때 부모의 현실적 중재 매뉴얼`,
+          `3. 아빠와 엄마가 각각 맡으면 좋은 가정 내 역할과 당장 멈춰야 할 말버릇`
+        ].join('\n');
+      }
+
+      const fullText = [
+        `[역할 및 상담 스타일 지시]`,
+        styleInst,
+        ``,
+        `[가족 WPI 측정 데이터]`,
+        dataSection,
+        ``,
+        `[현재 고민 및 상황]`,
+        promptConcern.trim() ? promptConcern.trim() : '(특별히 입력한 고민은 없습니다. 위 WPI 데이터 조합을 바탕으로 가장 주의해야 할 사각지대와 현실적 조언을 중심으로 진단해 주세요.)',
+        ``,
+        `[요청하는 답변 구조]`,
+        askSection
+      ].join('\n');
+
+      const box1 = document.getElementById('p-preview-1');
+      const box2 = document.getElementById('p-preview-2');
+      if (box1) box1.value = fullText;
+      if (box2) box2.value = fullText;
+    }
+
+    window.copyPrompt = function(boxId) {
+      const box = document.getElementById(boxId);
+      if (!box || !box.value) return;
+      box.select();
+      try {
+        document.execCommand('copy');
+        showToast('Gemini 상담 프롬프트가 복사되었습니다! 채팅창에 바로 붙여넣어 보세요.');
+      } catch {
+        showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+      }
+    };
+
+    // =====================================================================
+    // 8. 겹쳐 보는 5축 SVG 레이더 차트 & 막대
+    // =====================================================================
+    function buildOverlayRadarSVG(selfScores, otherScores) {
+      const size = 250, cx = 125, cy = 125, maxR = 80, n = 5;
+      const pt = (i, val) => {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const r = (Math.max(0, Math.min(100, val)) / 100) * maxR;
+        return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+      };
+      const grids = [20, 40, 60, 80, 100].map((lvl) => {
+        const c = SELF_KEYS.map((_, i) => { const p = pt(i, lvl); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+        return `<polygon points="${c}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+      }).join('');
+      const axes = SELF_KEYS.map((_, i) => {
+        const p = pt(i, 100);
+        return `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }).join('');
+
+      const sPts = SELF_KEYS.map((k, i) => pt(i, selfScores[k]));
+      const oPts = OTHER_KEYS.map((k, i) => pt(i, otherScores[k]));
+      const sPoly = sPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const oPoly = oPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+      const labels = SELF_KEYS.map((k, i) => {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const x = cx + (maxR + 24) * Math.cos(a), y = cy + (maxR + 24) * Math.sin(a);
+        return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="700" fill="#475569">${SELF_META[k].name}/${OTHER_META[OTHER_KEYS[i]].name}</text>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${size} ${size}" style="width:100%; max-width:255px; height:auto; overflow:visible;">
+        ${grids}${axes}
+        <polygon points="${oPoly}" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="2" stroke-dasharray="4 2" />
+        <polygon points="${sPoly}" fill="#4f46e5" fill-opacity="0.18" stroke="#4f46e5" stroke-width="2.2" />
+        ${labels}
+      </svg>`;
+    }
+
+    function renderBars(containerId, keys, map, scores, top1, color) {
+      document.getElementById(containerId).innerHTML = keys.map((k) => {
+        const v = scores[k], is1 = k === top1;
+        return `<div class="bar-row">
+          <span class="bar-name ${is1 ? 'top1' : ''}">${map[k].name}${is1 ? ' ★' : ''}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${v}%; background:${is1 ? color : '#cbd5e1'};"></div></div>
+          <span class="bar-val">${v}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // =====================================================================
+    // 9. 탭 4: 성장·변화 기록 & 비교 + JSON 백업
+    // =====================================================================
+    function updateHistoryBadge() {
+      const badge = document.getElementById('history-badge');
+      badge.textContent = historyRecords.length;
+      badge.classList.toggle('hidden', historyRecords.length === 0);
+    }
+
+    function renderHistoryView() {
+      const filters = [
+        { k: 'all', l: '전체' },
+        { k: 'dad', l: familyMembers.dad.name },
+        { k: 'mom', l: familyMembers.mom.name },
+        { k: 'child1', l: familyMembers.child1.name },
+        ...(familyMembers.child2.active ? [{ k: 'child2', l: familyMembers.child2.name }] : [])
+      ];
+      document.getElementById('history-filter-pills').innerHTML = filters.map((f) =>
+        `<button type="button" class="filter-pill ${historyFilter === f.k ? 'active' : ''}" onclick="setHistoryFilter('${f.k}')">${escapeHtml(f.l)}</button>`
+      ).join('');
+
+      // 동일 구성원 비교 가능 여부 체크
+      const comparableMembers = ['dad', 'mom', 'child1', 'child2'].filter((id) => historyRecords.filter((r) => r.memberId === id).length >= 2);
+      const cmpPanel = document.getElementById('compare-panel');
+      if (comparableMembers.length > 0) {
+        cmpPanel.classList.remove('hidden');
+        const mSel = document.getElementById('compare-member-sel');
+        const prevVal = mSel.value;
+        mSel.innerHTML = comparableMembers.map((id) => `<option value="${id}">${escapeHtml(familyMembers[id].name)} 변화 비교</option>`).join('');
+        if (comparableMembers.includes(prevVal)) mSel.value = prevVal;
+        populateCompareSelects();
+      } else {
+        cmpPanel.classList.add('hidden');
+      }
+
+      const filtered = historyFilter === 'all' ? historyRecords : historyRecords.filter((r) => r.memberId === historyFilter);
+      const listEl = document.getElementById('history-list');
+      const emptyEl = document.getElementById('history-empty');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return;
+      }
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map((item) => {
+        const m = familyMembers[item.memberId] || { name: '구성원', role: 'adult' };
+        const confirming = pendingDeleteId === item.id;
+        return `
+          <div class="history-card">
+            <div style="display:flex; flex-direction:column; gap:4px; cursor:pointer;" onclick="openSavedRecord('${item.id}')">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="m-role-badge ${m.role}">${escapeHtml(m.name)}</span>
+                <span style="font-size:12px; color:var(--text-muted);">${formatDateTime(item.timestamp)}</span>
+              </div>
+              <div style="font-size:14.5px; font-weight:700;">${SELF_META[item.selfPrimary].name} + ${SELF_META[item.selfSecondary].name} × ${OTHER_META[item.otherPrimary].name}</div>
+              ${item.memo ? `<div style="font-size:12.5px; color:var(--text-secondary);">“${escapeHtml(item.memo)}”</div>` : ''}
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openSavedRecord('${item.id}')">다시 보기</button>
+              ${confirming ? `
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('${item.id}')">삭제 확인</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelDelete()">취소</button>
+              ` : `<button type="button" class="btn btn-outline btn-sm" onclick="requestDelete('${item.id}')">삭제</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.setHistoryFilter = function(k) { historyFilter = k; renderHistoryView(); };
+
+    window.populateCompareSelects = function() {
+      const mId = document.getElementById('compare-member-sel').value;
+      const recs = historyRecords.filter((r) => r.memberId === mId);
+      if (recs.length < 2) return;
+      const opts = recs.map((r, i) => `<option value="${r.id}">${i === 0 ? '[최근] ' : ''}${formatDate(r.timestamp)} · ${escapeHtml((r.memo || '').slice(0, 14))}</option>`).join('');
+      const bSel = document.getElementById('compare-base');
+      const tSel = document.getElementById('compare-target');
+      bSel.innerHTML = opts; tSel.innerHTML = opts;
+      bSel.value = recs[1].id; tSel.value = recs[0].id;
+      renderComparison();
+    };
+
+    window.renderComparison = function() {
+      const base = historyRecords.find((r) => r.id === document.getElementById('compare-base').value);
+      const target = historyRecords.find((r) => r.id === document.getElementById('compare-target').value);
+      if (!base || !target) return;
+
+      const bStr = `${SELF_META[base.selfPrimary].name}(${SELF_META[base.selfSecondary].name}) × ${OTHER_META[base.otherPrimary].name}`;
+      const tStr = `${SELF_META[target.selfPrimary].name}(${SELF_META[target.selfSecondary].name}) × ${OTHER_META[target.otherPrimary].name}`;
+      document.getElementById('compare-shift').innerHTML = `<span>${bStr}</span> <strong>→</strong> <strong style="color:var(--indigo-700);">${tStr}</strong>`;
+
+      const mkDelta = (keys, map, bS, tS) => keys.map((k) => {
+        const d = tS[k] - bS[k];
+        const b = d > 0 ? `<span class="delta-up">▲ +${d}</span>` : d < 0 ? `<span class="delta-down">▼ ${d}</span>` : `<span class="delta-same">- 0</span>`;
+        return `<div class="delta-item"><strong>${map[k].name}</strong><div><span style="color:var(--text-muted); margin-right:6px;">${bS[k]} → ${tS[k]}</span>${b}</div></div>`;
+      }).join('');
+
+      document.getElementById('compare-self-deltas').innerHTML = mkDelta(SELF_KEYS, SELF_META, base.selfScores, target.selfScores);
+      document.getElementById('compare-other-deltas').innerHTML = mkDelta(OTHER_KEYS, OTHER_META, base.otherScores, target.otherScores);
+    };
+
+    window.openSavedRecord = function(id) {
+      const rec = historyRecords.find((r) => r.id === id);
+      if (!rec) return;
+      selectedMemberId = rec.memberId;
+      activeAnalysis = JSON.parse(JSON.stringify(rec));
+      renderFamilyHub();
+      renderAnalysisUI();
+      switchTab('analysis');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.requestDelete = function(id) { pendingDeleteId = id; renderHistoryView(); };
+    window.cancelDelete = function() { pendingDeleteId = null; renderHistoryView(); };
+    window.confirmDelete = async function(id) {
+      await removeRecord(id);
+      pendingDeleteId = null;
+      renderHistoryView();
+      showToast('기록이 삭제되었습니다.');
+    };
+
+    window.exportBackupJSON = function() {
+      const payload = { version: 2, members: familyMembers, records: historyRecords };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `family_wpi_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('가족 WPI 통합 백업 파일이 다운로드되었습니다.');
+    };
+
+    window.importBackupJSON = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.members) { familyMembers = { ...familyMembers, ...data.members }; await persistProfiles(); }
+          const recs = Array.isArray(data.records) ? data.records : Array.isArray(data) ? data : [];
+          const ids = new Set(historyRecords.map((r) => r.id));
+          let added = 0;
+          for (const r of recs) {
+            if (r && r.id && r.selfScores && !ids.has(r.id)) { await persistRecord(r); added++; }
+          }
+          renderFamilyHub();
+          renderHistoryView();
+          showToast(`${added}개의 가족 기록을 불러왔습니다.`);
+        } catch { showToast('올바른 JSON 백업 파일이 아닙니다.'); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    // =====================================================================
+    // 10. 탭 전환 & 유틸리티
+    // =====================================================================
+    window.switchTab = function(tab) {
+      currentTab = tab;
+      ['survey', 'analysis', 'family', 'history'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      });
+      document.getElementById('progress-wrap').classList.toggle('hidden', tab !== 'survey');
+
+      if (tab === 'survey') renderSurveyView();
+      if (tab === 'analysis') renderAnalysisUI();
+      if (tab === 'family') {
+        syncPromptScope('full_family');
+        renderFamilyAnalysis();
+      }
+      if (tab === 'history') { pendingDeleteId = null; renderHistoryView(); }
+    };
+
+    function formatDate(iso) {
+      const d = new Date(iso), p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+    }
+    function formatDateTime(iso) {
+      const d = new Date(iso), p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // 앱 초기화
+    initQuickSelectOptions();
+    renderFamilyHub();
+    renderAnalysisUI();
+    updateHistoryBadge();
+    initCloudStorage();
+  </script>
+</body>
+</html>
+```
